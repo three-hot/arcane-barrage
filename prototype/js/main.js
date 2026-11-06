@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shoreScale } from './shore.js';
 import { meadowEnabled, createFireEffects } from './meadow.js';
 import { buildArea, AREA_DEFS } from './scene.js?v=20261028-f22c';
 import { buildCharacter, animateCharacter, applyElement, castCharacter, resetCharacter } from './character3d.js?v=20261028-f22c';
@@ -192,13 +193,19 @@ scene.add(fillLight);
 // ============================================================
 // 场地（地面与场景由 scene.js 的区域系统接管）
 // ============================================================
-// Shared with scene.js: the visible forest edge bounds the playable clearing.
+// Other areas use the rectangular arena. The meadow follows the rendered shore.
 const ARENA_X = 32, ARENA_Z = 28;
 function outsideArena(pos, margin = 0) {
+  if (meadowEnabled && G.area === 1) return shoreScale(pos.x,pos.z,margin+0.001) < 1;
   return Math.abs(pos.x) >= ARENA_X - margin || Math.abs(pos.z) >= ARENA_Z - margin;
 }
 function constrainArena(pos, margin = 0) {
   const x = pos.x, z = pos.z;
+  if (meadowEnabled && G.area === 1) {
+    const scale = shoreScale(x,z,pos === P.pos ? 0.55 : margin);
+    if (scale === 1) return false;
+    pos.x *= scale; pos.z *= scale; return true;
+  }
   pos.x = clamp(x, -ARENA_X + margin, ARENA_X - margin);
   pos.z = clamp(z, -ARENA_Z + margin, ARENA_Z - margin);
   return x !== pos.x || z !== pos.z;
@@ -2771,6 +2778,8 @@ function showEncounterHint(enemy) {
 function ensureArea(areaId) {
   if (currentArea && currentArea.def.id === areaId) return;
   currentArea = buildArea(scene, areaId, currentArea);
+  document.getElementById('regionName').textContent=currentArea.def.name;
+  document.body.classList.toggle('painted-meadow',meadowEnabled && areaId === 1);
   resetTerrainState();
 }
 
@@ -2792,7 +2801,7 @@ function startWave(w) {
   G.spawnT = 0;
   G.waveStarted = G.time;
   G.waveEnds = G.time + (def.duration || 0);
-  document.getElementById('waveText').textContent = `${AREA_DEFS[def.area - 1].name} · ${def.kind === 'final' ? '终局：元素吞噬者' : def.kind === 'guardian' ? '守护者' : '第 ' + w + ' / ' + WAVES.length + ' 波'}`;
+  document.getElementById('waveText').textContent = `${def.kind === 'final' ? '终局：元素吞噬者' : def.kind === 'guardian' ? '守护者' : '第 ' + w + ' / ' + WAVES.length + ' 波'}`;
 }
 
 function updateSpawns(dt) {
@@ -2962,8 +2971,8 @@ function updateHUD() {
   document.getElementById('timeText').textContent = fmt(G.time);
   const def = WAVES[G.wave - 1];
   const boss = enemies.find(e => e.alive && e.boss);
-  if (boss) document.getElementById('waveText').textContent = `${AREA_DEFS[G.area - 1].name} · ${boss.cfg.name}${boss.boss === 'final' ? ' · 第' + boss.combatPhase + '阶段' : ''} ${Math.ceil(boss.hp)}/${Math.ceil(boss.maxHp)}`;
-  else if (def?.kind === 'normal') document.getElementById('waveText').textContent = `${AREA_DEFS[G.area - 1].name} · 第${G.wave}/${WAVES.length}波 · 增援 ${Math.max(0, Math.ceil(G.waveEnds - G.time))}秒`;
+  if (boss) document.getElementById('waveText').textContent = `${boss.cfg.name}${boss.boss === 'final' ? ' · 第' + boss.combatPhase + '阶段' : ''} ${Math.ceil(boss.hp)}/${Math.ceil(boss.maxHp)}`;
+  else if (def?.kind === 'normal') document.getElementById('waveText').textContent = `第${G.wave}/${WAVES.length}波 · 增援 ${Math.max(0, Math.ceil(G.waveEnds - G.time))}秒`;
   const switchText = document.getElementById('cdSwitchText');
   if (switchText) switchText.textContent = G.area < 2 ? '第二区可用' : !G.subUnlocked.length ? '未解锁辅位' : G.subSwitchCd > 0 ? `${Math.ceil(G.subSwitchCd)}秒` : '选择辅位';
   const switchLocked = G.area < 2 || !G.subUnlocked.length || G.subSwitchCd > 0;

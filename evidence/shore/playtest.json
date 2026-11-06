@@ -1,0 +1,38 @@
+{
+  "results": [
+    {
+      "x": 0,
+      "z": -27.872802053418717,
+      "distanceToRim": 0.5499999999999972,
+      "inside": true,
+      "phase": "combat"
+    },
+    {
+      "x": 0,
+      "z": 27.027197946581293,
+      "distanceToRim": 0.5500000000000007,
+      "inside": true,
+      "phase": "combat"
+    },
+    {
+      "x": -30.298187251971324,
+      "z": -0.13241432980359225,
+      "distanceToRim": 0.5499999999999936,
+      "inside": true,
+      "phase": "combat"
+    },
+    {
+      "x": 32.52813925023074,
+      "z": -0.2330282252418409,
+      "distanceToRim": 0.5499999999999972,
+      "inside": true,
+      "phase": "combat"
+    }
+  ],
+  "transition": [
+    false,
+    true,
+    5
+  ],
+  "errors": []
+}

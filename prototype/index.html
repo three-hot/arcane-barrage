@@ -6,17 +6,20 @@
 <title>魔法远征 · 怪物肉鸽</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/field-guide.css">
 </head>
 <body>
 <canvas id="view"></canvas>
 
 <div id="hud">
   <div class="top-left">
+    <div class="expedition-title"><img src="assets/compass.svg" alt=""><strong>魔法远征</strong></div>
     <div class="bar hp"><i id="hpFill"></i><span id="hpText">100/100</span></div>
     <div class="bar sp"><i id="spFill"></i><span id="spText">0/60</span></div>
     <div class="bar xp"><i id="xpFill"></i><span id="lvText">Lv1</span></div>
   </div>
   <div class="top-right">
+    <h2 id="regionName">魔法草地</h2>
     <div id="waveText">第 1 波</div>
     <div id="killText">击杀 0</div>
     <div id="timeText">00:00</div>

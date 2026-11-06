@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import { shoreScale } from './shore.js';
 import { GLTFLoader } from '../style-lab/jsm/loaders/GLTFLoader.js';
 
 const params = new URLSearchParams(location.search);
 export const meadowEnabled = params.has('kaykit') && params.has('meadow');
+export let meadowGroundTexture;
 const forest = new Map();
 const textures = {};
 const base = new URL('../assets/meadow/', import.meta.url);
@@ -19,7 +21,31 @@ if (meadowEnabled) {
       return [key, gltf.scene.getObjectByProperty('isMesh', true)];
     }));
     const atlas = loaded[0][1].material.map;
-    const sharedMaterial = new THREE.MeshLambertMaterial({map:atlas});
+    // Retone the author's shared atlas once: olive foliage, cool shadow, warm bark.
+    const painted=document.createElement('canvas'); painted.width=atlas.image.width; painted.height=atlas.image.height;
+    const brush=painted.getContext('2d'); brush.drawImage(atlas.image,0,0);
+    const pixels=brush.getImageData(0,0,painted.width,painted.height);
+    for(let i=0;i<pixels.data.length;i+=4) {
+      const [red,green,blue]=[pixels.data[i],pixels.data[i+1],pixels.data[i+2]];
+      if(green<=red || green<=blue) continue;
+      const t=Math.min(1,(green*.65+red*.35)/185);
+      pixels.data[i]=40+133*t; pixels.data[i+1]=74+104*t; pixels.data[i+2]=65+49*t;
+    }
+    brush.putImageData(pixels,0,0);
+    const palette=atlas.clone();palette.image=painted;palette.needsUpdate=true;
+    const sharedMaterial = new THREE.MeshLambertMaterial({map:palette});
+    sharedMaterial.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 brushPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nbrushPos=position;');
+      shader.fragmentShader='varying vec3 brushPos;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+        #include <map_fragment>
+        vec2 q=brushPos.xz*4.0+vec2(brushPos.y*.78,brushPos.y*1.6);
+        vec2 cells=fract(q+vec2(floor(q.y)*.37,0.))-.5;
+        float stroke=1.-smoothstep(.22,.50,length(cells*vec2(.95,1.6)));
+        diffuseColor.rgb*=.975+.05*stroke;
+      `);
+    };
+    atlas.dispose();
     for (const [key, mesh] of loaded) {
       forest.set(key, {geometry: mesh.geometry, material: sharedMaterial});
       if (mesh.material.map !== atlas) mesh.material.map.dispose();
@@ -27,7 +53,10 @@ if (meadowEnabled) {
     }
   };
   try {
-    await Promise.all([loadModels(), ...['flame_01', 'spark_01'].map(async name => {
+    const ground = textureLoader.loadAsync(new URL('grassland.webp',base).href).then(texture => {
+      texture.colorSpace=THREE.SRGBColorSpace; texture.anisotropy=4; meadowGroundTexture=texture;
+    });
+    await Promise.all([loadModels(), ground, ...['flame_01', 'spark_01'].map(async name => {
       textures[name] = await textureLoader.loadAsync(new URL('kenney/' + name + '.png', base).href);
       // Kenney supplies opaque grayscale masks. The green channel drives alpha.
     })]);
@@ -50,15 +79,15 @@ export function plantMeadow(group, colliders) {
     if (cover.kind === 'tree') place('oak', cover.x, cover.z, 1.45);
     if (!cover.kind && cover.radius) place('rock', cover.x, cover.z, cover.radius * 2);
   }
-  // Frame the distant road and the sides. Short grass can share the playable floor.
-  place('oak', -12.5, -8.5, 1.15);
-  place('pine', 13, 5, 1.25);
-  for (let i = 0; i < 40; i++) {
-    const back = i < 24;
-    const x = back ? (random() - 0.5) * 78 : (i % 2 ? -1 : 1) * (30 + random() * 7);
-    const z = back ? -29 - random() * 8 : (random() - 0.5) * 61;
-    place(i % 3 ? 'pine' : 'oak', x, z, 1.1 + random() * 1.2);
-    place('bush', x + 1, z + 1, 2 + random() * 2);
+  // The silhouettes follow anchored trunks. Every tree stands on walkable land.
+  for (const c of colliders.filter(c=>c.kind==='tree')) {
+    place('pine',c.x+.48,c.z-.46,0.65+random()*.35);
+    place('bush',c.x-.7,c.z+.3,1.35);
+  }
+  for (let i=0;i<46;i++) {
+    const a=random()*Math.PI*2, x=Math.cos(a)*50, z=Math.sin(a)*50;
+    const scale=shoreScale(x,z,.85+random()*1.2);
+    place(i%3?'bush':'rock',x*scale,z*scale,1.2+random()*1.75);
   }
   for (const [x,z] of [[-12,-8],[13,5],[-11,13],[8,17],[-23,-15],[19,-20],[22,-7]]) {
     for (let j = 0; j < 4; j++) {
@@ -68,7 +97,7 @@ export function plantMeadow(group, colliders) {
   }
   for (let i = 0; i < 100; i++) {
     const x = (random() - 0.5) * 61, z = (random() - 0.5) * 50;
-    if (Math.abs(x - (3 + Math.sin(z * 0.045) * 4)) < 3 || Math.abs(z + 18 + Math.cos(x * 0.075) * 2.5) < 3) continue;
+    if (shoreScale(x,z,1)<1) continue;
     for (let j = 0; j < 3; j++) place('grass', x + random() * 0.5, z + random() * 0.5, 0.35 + random() * 0.42);
   }
   const transform = new THREE.Object3D();
@@ -80,6 +109,7 @@ export function plantMeadow(group, colliders) {
     places.forEach(([x,z,scale,angle], i) => {
       transform.position.set(x, 0.02, z); transform.rotation.y = angle; transform.scale.setScalar(scale);
       transform.updateMatrix(); mesh.setMatrixAt(i, transform.matrix);
+      if (key !== 'rock') mesh.setColorAt(i,new THREE.Color([0x9bc5af,0xb7cfa6,0xd6cb9c,0x98cfc4][i%4]));
     });
     mesh.computeBoundingSphere(); mesh.castShadow = key === 'oak' || key === 'pine'; mesh.receiveShadow = true;
     group.add(mesh);

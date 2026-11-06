@@ -17,6 +17,7 @@ const out = path.join(__dirname,'../evidence/meadow-fire');
     const initial = await page.evaluate(()=>__sample.snapshot());
     assert.equal(initial.crowdInstances,30);
     assert.equal(initial.meadow.forestBatches,5);
+    await page.locator('#kaykitPanel summary').click();
     await page.click('[data-crowd="normal"]');
     await page.waitForFunction(()=>__sample.snapshot().stressCount===null && __P.stats.kills>0);
     await page.keyboard.down('KeyA'); await page.waitForTimeout(650); await page.keyboard.up('KeyA');

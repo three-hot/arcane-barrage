@@ -4,7 +4,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const mode = process.argv[2];
 assert(['baseline', 'meadow'].includes(mode));
-const out = path.join(__dirname, '../evidence/meadow-fire');
+const out = process.env.BENCHMARK_OUTPUT || path.join(__dirname, '../evidence/meadow-fire');
 const moving = process.argv.includes('--move');
 const trial = moving ? mode + '-moving' : process.argv.includes('--repeat') ? mode + '-repeat' : mode;
 

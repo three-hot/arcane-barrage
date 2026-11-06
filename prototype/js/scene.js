@@ -3,7 +3,8 @@
 // 区域定义来自 AB06，地形元素来自 AB06 的 16 种
 // ============================================================
 import * as THREE from 'three';
-import { meadowEnabled, plantMeadow } from './meadow.js';
+import { meadowEnabled, plantMeadow, meadowGroundTexture } from './meadow.js';
+import { buildShore } from './shore.js';
 
 export const AREA_DEFS = [
   {
@@ -96,7 +97,7 @@ function buildFantasyArea(scene, def) {
     trunk: new THREE.CylinderGeometry(0.7,1,1,7), blade: new THREE.ConeGeometry(1,1,3),
     petal: new THREE.OctahedronGeometry(1,0), crystal: new THREE.OctahedronGeometry(1),
     ring: new THREE.TorusGeometry(1,0.075,4,24),
-    cover: new THREE.CylinderGeometry(1,1,1,12)
+    cover: new THREE.CylinderGeometry(1,1,1,12), roof:new THREE.ConeGeometry(1,1,4)
   };
   const patchUv = geometries.patch.attributes.uv;
   for(let i=0;i<patchUv.count;i++) patchUv.setXY(i,patchUv.getX(i)*0.42+0.5,patchUv.getY(i)*0.42+0.5);
@@ -131,10 +132,14 @@ function buildFantasyArea(scene, def) {
   groundTexture.minFilter = THREE.LinearFilter;
   groundTexture.generateMipmaps = false;
   brushTexture = groundTexture;
-  const groundMaterial = new THREE.MeshStandardMaterial({color:def.ground,map:groundTexture,roughness:1,metalness:0});
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120,110),groundMaterial);
-  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; group.add(ground);
-  for (let i=0;i<60;i++) {
+  const shore = meadow ? buildShore(group, meadowGroundTexture) : null;
+  let ground = shore?.ground;
+  if (!ground) {
+    ground = new THREE.Mesh(new THREE.PlaneGeometry(120,110),
+      new THREE.MeshStandardMaterial({color:def.ground,map:groundTexture,roughness:1,metalness:0}));
+    ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; group.add(ground);
+  }
+  for (let i=0; !meadow && i<60; i++) {
     const a=random()*TAU,r=Math.sqrt(random())*38,size=2+random()*4;
     stamp('patch',theme.patches[i%3],Math.cos(a)*r,0.006+i*0.0001,Math.sin(a)*r,size,size*0.65,1,random()*TAU,true);
   }
@@ -158,12 +163,12 @@ function buildFantasyArea(scene, def) {
     const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),material(theme.path));
     mesh.rotation.x=-Math.PI/2; mesh.position.y=horizontal?0.022:0.024; group.add(mesh);
   }
-  road(true); road(false);
-  for (let i=0;i<180;i++) {
+  if (!meadow) { road(true); road(false); }
+  for (let i=0; !meadow && i<180; i++) {
     const z=-50+random()*100, x=3+Math.sin(z*0.045)*4+(random()-.5)*4.4;
     stamp('rock',theme.stone[i%3],x,0.038,z,0.08+random()*0.16,0.012,0.08+random()*0.16,random()*TAU);
   }
-  for (let i=0;i<22;i++) {
+  for (let i=0; !meadow && i<22; i++) {
     const x=-31+i*3,z=-18-Math.cos(x*0.075)*2.5;
     stamp('rock',theme.stone[i%3],x,0.035,z+(random()-.5)*2.8,0.3+random()*0.28,0.018,0.24,random());
   }
@@ -253,7 +258,7 @@ function buildFantasyArea(scene, def) {
       }
     }
   }
-  for(let i=0;i<240;i++) {
+  for(let i=0; !meadow && i<240; i++) {
     const a=random()*TAU,r=7+random()*24,x=Math.cos(a)*r,z=Math.sin(a)*r;
     if(Math.abs(z+17+Math.cos(x*0.09)*3.8)<1.6)continue;
     stamp('blade',theme.leaves[i%3],x,0.06,z,0.12,0.12,0.12,a);
@@ -265,7 +270,7 @@ function buildFantasyArea(scene, def) {
       stamp('petal',0xe9b84c,x,0.13,z,0.04,0.03,0.04);
     }
   }
-  if(def.id===1)for(const [x,z] of [[-26,-23],[23,-27],[32,12]]) {
+  if(def.id===1 && !meadow)for(const [x,z] of [[-26,-23],[23,-27],[32,12]]) {
     stamp('block',0xbc945e,x,0.45,z,0.95,0.9,0.95,0.2);
     stamp('block',0xe1bd7d,x,0.8,z,1,0.14,1,0.2);
     stamp('trunk',0xd78d65,x+1.3,0.4,z,0.52,0.8,0.52);
@@ -311,8 +316,35 @@ function buildFantasyArea(scene, def) {
     {id:'area-'+def.id+'-tree-2',shape:'circle',kind:'tree',x:-19,z:22,radius:0.85},
     {id:'area-'+def.id+'-ruin-0',shape:'box',kind:'ruin',x:19,z:-20,width:5,depth:1.3}
   ];
+  if (meadow) {
+    for (const [i,[x,z]] of [[-24,-4],[-20,-12],[24,4],[21,-19],[-8,-23],[16,22],[-26,13]].entries()) {
+      colliders.push({id:'grove-'+i,kind:'tree',shape:'circle',x,z,radius:0.72});
+    }
+  }
   for(const [i,c] of colliders.entries()) {
     c.blocksMovement=true;c.blocksProjectiles=true;c.visualHeight=i%2?1.1:1;
+    if (meadow && c.kind === 'house') {
+      // Copper-roofed field cabins are landmarks on opposite banks.
+      const {x,z,width:w,depth:d}=c;
+      stamp('block',0x8b856f,x,0.18,z,w+0.3,0.36,d+0.3);
+      stamp('block',0xd9c698,x,1.25,z,w,2.25,d);
+      stamp('roof',0x566a70,x,3.12,z,w*.84,2.05,d*.88,Math.PI/4);
+      stamp('block',0x775d52,x+w*.28,3.4,z-d*.2,.53,1.72,.55);
+      stamp('block',0x4d5349,x-.4,0.85,z+d/2+.02,.96,1.7,.12);
+      for(const side of [-1,1]) {
+        stamp('block',0x625a4f,x+side*w*.33,1.39,z+d/2+.04,.7,.84,.1);
+        stamp('block',0xffd99a,x+side*w*.33,1.39,z+d/2+.12,.48,.6,.05);
+      }
+      continue;
+    }
+    if (meadow && !c.kind && c.shape==='box') {
+      const {x,z}=c;
+      stamp('block',0x53676a,x,.24,z,c.width,.48,c.depth);
+      stamp('block',0x81948b,x,.57,z,c.width*.8,.24,c.depth*.78);
+      stamp('crystal',0x6fb7ad,x,1.15,z,.46,.92,.43,.35);
+      stamp('ring',0xc4a96b,x,1.26,z,.72,.72,.8,0);
+      continue;
+    }
     if(c.kind==='house') {
       const h=3.2;
       stamp('block',theme.stone[1],c.x,h/2,c.z,c.width,h,c.depth);
@@ -356,7 +388,21 @@ function buildFantasyArea(scene, def) {
     }
   }
   // Reusable batches keep hundreds of props to a few dozen draw calls.
-  if (meadow) plantMeadow(group, colliders);
+  if (meadow) {
+    plantMeadow(group, colliders);
+    // An old inlaid compass sits flush with the moss. Its quiet stone tones
+    // distinguish the landmark from the amber and red combat warnings.
+    const cx=-7.5, cz=-4;
+    for(let i=0;i<32;i++) {
+      if(i===6 || i===17 || i===18 || i===27) continue;
+      const a=i*TAU/32;
+      stamp('block',i%4?0x8d9d83:0xc5bea0,cx+Math.sin(a)*2.65,.028,cz+Math.cos(a)*2.65,.44,.055,.19,a);
+    }
+    for(let i=0;i<8;i++) {
+      const a=i*TAU/8, long=i%2?0.65:1;
+      stamp('petal',i%2?0x778c7e:0xb7b798,cx+Math.sin(a)*long,.044,cz+Math.cos(a)*long,.27,.045,long,a);
+    }
+  }
   const usedGeometry = new Set(['blade']);
   for(const {kind,color,matrices} of batches.values()) {
     usedGeometry.add(kind);
@@ -381,7 +427,7 @@ function buildFantasyArea(scene, def) {
       if(hazard&&['idle','warning','active'].includes(state))hazard.state=state;
     },
     update(t,dt) {
-      dust.rotation.y+=dt*0.008;
+      shore?.update(t); dust.rotation.y+=dt*0.008;
       for(const {hazard,material,fill,ring} of hazardVisuals) {
         const warning=hazard.state==='warning',active=hazard.state==='active';
         material.color.setHex(active?0xf27852:warning?0xffc24c:0xe8d7a4);
@@ -405,7 +451,7 @@ export function buildArea(scene,areaId,existing) {
     });
     const textures=new Set();
     geometries.forEach(g=>g.dispose());materials.forEach(m=>{ if(m.map)textures.add(m.map); m.dispose(); });
-    textures.forEach(t=>t.dispose());
+    textures.forEach(t=>{if (t !== meadowGroundTexture) t.dispose();});
   }
   const def=AREA_DEFS.find(a=>a.id===areaId)||AREA_DEFS[0];
   return buildFantasyArea(scene,def);

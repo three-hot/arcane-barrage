@@ -1,0 +1,31 @@
+{
+  "kaykit": {
+    "source": "https://kaylousberg.itch.io/kaykit-forest",
+    "license": "CC0",
+    "archiveSha256": "2ee83e63bb7695f2d884ec27ddf6fce020789a452e7d5c5b0bbdfc4f6ea1fc8c",
+    "files": {
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_2_A_Color1.bin": "156a986b87b097725a1c675ea20eeaf3f788014742dbf4b8f0fd2c69f27cad98",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Bush_2_A_Color1.gltf": "c41284ba3191bdda026380527edf9fb0dcf03b5dd26c8779ed056edb6526c444",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/forest_texture.png": "406c01e0ac1d3368fc7b26ff5fb0d3335ba5e48bd19a703540ed92ee3971ea39",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Grass_2_A_Color1.bin": "07fc84eda0b374b3fd4afed280452f0be21f75c0e53fbf6778d3997c09832a64",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Grass_2_A_Color1.gltf": "fa822543a17721c40b3386557ed37af6c44fd6d4ce6b4fc16f9187d69cde8fe1",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_1_A_Color1.bin": "1c94027b4b01e479f14c6a0288445f2ec74c4971bd5154095c4ea261ddea5b95",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Rock_1_A_Color1.gltf": "ca24326b9c24556227c68df64933122f34a972cd38b6e95c53353fefa97dbc80",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_1_A_Color1.bin": "76a10ffa74960d730f0895a2599e5d56cc50a553d6624a14422420eb9b083979",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_1_A_Color1.gltf": "9d972eba9d61fc563cb7c3248f1be057190859ce2554ad2032df27c3d09e06c6",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_3_A_Color1.bin": "ea2f20e847bd3bcf748b9f1cf9932abe45967db8dcacfeafaea1f07e3da6a2e9",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/Assets/gltf/Tree_3_A_Color1.gltf": "a5140f21978004544844df4c2969625724c2c263e74f798716ea9e115216a230",
+      "KayKit_Forest_Nature_Pack_1.0_FREE/License.txt": "987811fa42c7548ad487324531813b0210ee6d1ebd410089e881820630e3be54"
+    }
+  },
+  "kenney": {
+    "source": "https://opengameart.org/content/particle-pack-80-sprites",
+    "license": "CC0",
+    "archiveSha256": "163b839ba7f62f8a420da93a62beaa80013588d5d6b1eb30841e1a553635ad70",
+    "files": {
+      "License.txt": "dabd7cc9f78caf9dd0e0c2dbf27eca9c22383bed5bf035bc26341a246b748cc6",
+      "PNG/flame_01.png": "dc6b5decd0e7e99900b0493fa1496f80e34d272f5603081634d0e99235ea9d2b",
+      "PNG/spark_01.png": "d74634d80aed77812c69e071c92f6ea7e81e54b86e8d4310407a15fcc8a0afb7"
+    }
+  }
+}

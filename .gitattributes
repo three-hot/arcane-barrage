@@ -1,2 +1,4 @@
 # Preserve the exact official bytes recorded in provenance.json.
 prototype/assets/kaykit/** -text
+prototype/assets/meadow/kaykit/** -text
+prototype/assets/meadow/kenney/** -text

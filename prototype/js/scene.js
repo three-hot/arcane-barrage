@@ -3,6 +3,7 @@
 // 区域定义来自 AB06，地形元素来自 AB06 的 16 种
 // ============================================================
 import * as THREE from 'three';
+import { meadowEnabled, plantMeadow } from './meadow.js';
 
 export const AREA_DEFS = [
   {
@@ -79,6 +80,7 @@ const THEMES = {
 // Only the explicit low cover descriptors block play.
 function buildFantasyArea(scene, def) {
   const theme = THEMES[def.id];
+  const meadow = meadowEnabled && def.id === 1;
   const group = new THREE.Group(); group.name = theme.name;
   const animated = [], batches = new Map(), materials = new Map();
   // Soft, hand-shaped patches avoid a pixel-grid silhouette.
@@ -166,7 +168,7 @@ function buildFantasyArea(scene, def) {
     stamp('rock',theme.stone[i%3],x,0.035,z+(random()-.5)*2.8,0.3+random()*0.28,0.018,0.24,random());
   }
   // Irregular rows with overlapping crowns read as woodland, not a fence.
-  for (const side of [-1,1]) for (let layer=0;layer<3;layer++) {
+  if (!meadow) for (const side of [-1,1]) for (let layer=0;layer<3;layer++) {
     for (let i=0;i<16;i++) {
       const z=-33+i*4.4+(random()-.5)*2.8, x=side*(33.3+layer*3.1+random()*2.8), h=2.8+random()*2.6;
       stamp('trunk',0x806443,x,h/2,z,0.5+random()*.25,h,0.5);
@@ -189,7 +191,7 @@ function buildFantasyArea(scene, def) {
     return {x:-(32+offset),z:-u*(28+offset)};
   }
   // Each region has a different skyline, beyond the perimeter.
-  for(let i=0;i<22;i++) {
+  for(let i=0;i<22 && !meadow;i++) {
     const a=i/22*TAU+0.04, point=perimeterPoint(i,22,4+random()*2), x=point.x,z=point.z,h=2.7+random()*1.5;
     if(def.id===3) {
       stamp('rock',theme.stone[1],x,0.5,z,2,0.8,1.8,a);
@@ -319,6 +321,7 @@ function buildFantasyArea(scene, def) {
       stamp('block',0xe5d7a2,c.x-1.45,1.9,c.z+c.depth/2+0.02,0.6,0.7,0.04);
       continue;
     }
+    if (meadow && (c.kind === 'tree' || (!c.kind && c.radius))) continue;
     if(c.kind==='tree') {
       stamp('trunk',0x896b48,c.x,1.6,c.z,c.radius,3.2,c.radius);
       stamp('leaf',theme.leaves[0],c.x,4,c.z,2,2.1,2);
@@ -353,6 +356,7 @@ function buildFantasyArea(scene, def) {
     }
   }
   // Reusable batches keep hundreds of props to a few dozen draw calls.
+  if (meadow) plantMeadow(group, colliders);
   const usedGeometry = new Set(['blade']);
   for(const {kind,color,matrices} of batches.values()) {
     usedGeometry.add(kind);
@@ -395,6 +399,7 @@ export function buildArea(scene,areaId,existing) {
     const geometries=new Set(),materials=new Set();
     existing.group.traverse(o=>{
       if(o.isInstancedMesh)o.dispose();
+      if(o.userData.sharedForest)return;
       if(o.geometry)geometries.add(o.geometry);
       if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);
     });

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { meadowEnabled, createFireEffects } from './meadow.js';
 import { buildArea, AREA_DEFS } from './scene.js?v=20261028-f22c';
 import { buildCharacter, animateCharacter, applyElement, castCharacter, resetCharacter } from './character3d.js?v=20261028-f22c';
 import { EL, ORDER, counterMul, applyMainLevel } from './elements.js?v=20261028-f22c';
@@ -49,6 +50,7 @@ let pendingFireIgnition = false;
 function disposeObject(root) {
   root.removeFromParent();
   root.traverse(o => {
+    if (o.userData.sharedFireball) return;
     if (o.geometry && ![geoSphere, geoRing, geoTet].includes(o.geometry)) o.geometry.dispose();
     const materials = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of materials) m?.dispose();
@@ -159,6 +161,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
 
 const scene = new THREE.Scene();
+const meadowFire = meadowEnabled ? createFireEffects(scene) : null;
 scene.background = new THREE.Color(0xdcecf0);
 scene.fog = new THREE.FogExp2(0xdcecf0, 0.010);
 
@@ -571,6 +574,7 @@ const barriers = [];
 let projId = 0;
 
 function makeProjMesh(el) {
+  if (el === 'fire' && meadowFire) return meadowFire.projectile();
   const cfg = EL[el];
   let geo, mat;
   switch (el) {
@@ -655,7 +659,8 @@ function launchMainCast(cast) {
       p.life = p.maxLife = p.arc.duration + 0.1;
       fxGroundRing(landing, EL[el].color, Math.max(1.2, p.splash), 0.65);
     }
-    admitProjectile(p); P.stats.shots++;
+    if (admitProjectile(p) && el === 'fire') meadowFire?.cast(start);
+    P.stats.shots++;
   }
 }
 function igniteFireTraces() {
@@ -681,6 +686,7 @@ function projectileContains(p, pos, padding = 0) {
 }
 
 function impactArc(p) {
+  if (p.el === 'fire') meadowFire?.hit(p.pos);
   const targets = enemies.filter(e => e.alive && e.hp > 0 && !p.hitIds.has(e.id) &&
     dist2(e.pos.x, e.pos.z, p.pos.x, p.pos.z) < p.radius + (p.splash || 0) + e.radius)
     .sort((a, b) => a.pos.distanceToSquared(p.pos) - b.pos.distanceToSquared(p.pos));
@@ -759,6 +765,7 @@ function nearestEnemy(pos, range, exclude) {
 
 function onHit(p, enemy) {
   if (!enemy?.alive || enemy.hp <= 0) return;
+  if (p.el === 'fire') meadowFire?.hit(p.pos);
   const primary = primaryHit(p), hitMods = combatMods();
   if (enemy.wardShield > 0) {
     const amount = p.damage * (counterMul(p.el, enemy.el) > 1 || counterMul(p.subEl, enemy.el) > 1 ? 2 : 0.15);
@@ -1139,6 +1146,7 @@ function updateProjectiles(dt) {
       const t = clamp(p.arc.elapsed / p.arc.duration, 0, 1);
       p.pos.lerpVectors(p.arc.start, p.arc.target, t); p.pos.y += Math.sin(t * Math.PI) * p.arc.height;
       p.mesh.position.copy(p.pos); p.mesh.rotation.y += dt * 3; p.mesh.scale.setScalar(p.radius / EL[p.el].main.radius);
+      if (p.el === 'fire') meadowFire?.trail(p, dt);
       if (t >= 1) impactArc(p);
       continue;
     }
@@ -1158,6 +1166,7 @@ function updateProjectiles(dt) {
 
     const previousPosition = p.pos.clone(); p.previousPosition = previousPosition;
     p.pos.addScaledVector(p.dir, p.speed * dt);
+    if (p.el === 'fire') meadowFire?.trail(p, dt);
     if (resolveTerrainSwept(previousPosition, p.pos, p.waveDepth ? p.waveDepth / 2 : p.radius, true)) { p.alive = false; continue; }
     p.mesh.position.copy(p.pos);
     if (p.el === 'earth') {
@@ -3085,7 +3094,8 @@ document.addEventListener('input', e => { if (e.target.matches('[data-audio-volu
 const CAM = { target: new THREE.Vector3(), curLook: new THREE.Vector3(0, 0.8, 0) };
 function updateCamera(dt) {
   CAM.target.lerp(P.pos, 1 - Math.exp(-6 * dt));
-  const target = new THREE.Vector3(CAM.target.x, 14, CAM.target.z + 12.5);
+  const crowdView = sampleSettings.stressCount >= 100 ? 1.45 : 1;
+  const target = new THREE.Vector3(CAM.target.x, 14 * crowdView, CAM.target.z + 12.5 * crowdView);
   if (G.shakeT > 0) {
     G.shakeT -= dt;
     target.x += rand(-1, 1) * G.shakeAmt * G.shakeT;
@@ -3311,6 +3321,7 @@ function loop(now) {
   }
   if (phase === 'combat' || phase === 'prologue' || phase === 'menu' || phase === 'over') {
     currentArea?.update(G.time, visualDt); fxUpdate(visualDt); updateFloats(visualDt);
+    meadowFire?.update(visualDt, camera);
   }
   updateCamera(visualDt); syncElementInstances(); flushCrowds(scene,lowQuality); flushFlatMarkers(scene); renderer.render(scene, camera);
   recordSampleFrame(rawFrameMs, performance.now() - workStart, renderer, now);
@@ -3326,6 +3337,7 @@ function buildPickers() {
   }
 }
 function startRun() {
+  meadowFire?.clear();
   sampleSettings.stressCount = null;
   clearXpDrops();
   combatRuntime = freshCombatRuntime(); mainSalvos.length = 0; pendingFireIgnition = false;
@@ -3475,6 +3487,7 @@ installSample({renderer,
   snapshot: () => ({phase,stressCount:sampleSettings.stressCount,enemies:enemies.filter(e=>e.alive).length,
     loadedEnemyModels:enemies.filter(e=>e.alive&&e.mesh.userData.kaykitRig?.model).length,
     crowdInstances:crowdInstanceCount(scene),
+    meadow: meadowFire && {...meadowFire.stats, forestBatches:currentArea?.group.children.filter(o=>o.userData.sharedForest).length},
     playerLoaded:!!charRig.model,playerClips:charRig.kaykit?['Idle','Running_A','Spellcast_Shoot']:['idle','walk','cast'],
     projectiles:projectiles.length,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),
   stress: async count => {

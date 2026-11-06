@@ -1,4 +1,5 @@
 import { kaykitEnabled, kaykitStats, preloadKaykit } from './kaykit.js';
+import { meadowEnabled } from './meadow.js';
 export const sampleSettings={enabled:kaykitEnabled||new URLSearchParams(location.search).has('sample'),stressCount:null,collect:null};
 let api, panel, readings=[], lastHud=0;
 const percentile=(a,p)=>a[Math.min(a.length-1,Math.floor(a.length*p))]||0;
@@ -19,13 +20,13 @@ export function installSample(controls) {
   api=controls;
   panel=document.createElement('section');panel.id='kaykitPanel';
   panel.style.cssText='position:fixed;left:20px;top:252px;z-index:12;width:230px;padding:14px;border:1px solid #d4dccd;border-radius:14px;background:#fffffff0;color:#283d32;font:13px/1.5 system-ui;box-shadow:0 6px 24px #203a2020';
-  panel.innerHTML=`<strong style="font-size:16px">${kaykitEnabled?'KayKit 免费素材小样':'原版性能对照'}</strong><div data-assets>正在加载素材…</div><p style="margin:8px 0" data-readout>正在统计帧率…</p><div data-buttons style="display:flex;flex-wrap:wrap;gap:6px"></div><p data-note style="margin:8px 0 0;font-size:12px">正常战斗保留伤害和升级；怪潮模式无敌，怪物不会死亡。</p><a style="display:inline-block;margin-top:8px;color:#466b51" href="${kaykitEnabled?'?sample=1':'?kaykit=1'}">${kaykitEnabled?'查看原版对照':'切到 KayKit 小样'}</a>`;
+  panel.innerHTML=`<strong style="font-size:16px">${meadowEnabled?'魔法草地 · 火系试玩':kaykitEnabled?'KayKit 免费素材小样':'原版性能对照'}</strong><div data-assets>正在加载素材…</div><p style="margin:8px 0" data-readout>正在统计帧率…</p><div data-buttons style="display:flex;flex-wrap:wrap;gap:6px"></div><p data-note style="margin:8px 0 0;font-size:12px">正常战斗保留伤害和升级；怪潮模式无敌，怪物不会死亡。</p><a style="display:inline-block;margin-top:8px;color:#466b51" href="${kaykitEnabled?'?sample=1':'?kaykit=1&meadow=1'}">${kaykitEnabled?'查看原版对照':'切到 KayKit 小样'}</a>`;
   document.body.append(panel);
   const row=panel.querySelector('[data-buttons]');
   for(const count of [null,30,60,100,150]){
     const b=document.createElement('button');b.type='button';b.textContent=count===null?'正常战斗':`${count}只怪`;b.dataset.crowd=count??'normal';
     b.style.cssText='border:1px solid #b4c6af;background:#edf4e8;padding:6px 9px;border-radius:7px;color:#2c4934;cursor:pointer';
-    b.onclick=async()=>{if(sampleSettings.collect)return;await choose(count);};row.append(b);
+    b.onclick=async()=>{if(sampleSettings.collect)return;await choose(count);if(document.activeElement===b)b.blur();};row.append(b);
   }
   const gl=api.renderer.getContext(), ext=gl.getExtension('WEBGL_debug_renderer_info');
   const environment={userAgent:navigator.userAgent,viewport:[innerWidth,innerHeight],devicePixelRatio,antialias:gl.getContextAttributes().antialias,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),vendor:ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),assetMode:kaykitEnabled?'kaykit':'original'};

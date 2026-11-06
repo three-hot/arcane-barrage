@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-06",
+  "materialPurchaseUSD": 0,
+  "sourceFilesVerified": 6,
+  "functionalPassed": true,
+  "functionalErrors": 0,
+  "independentSkeletonsVerified": true,
+  "restartsChecked": 3,
+  "boneTextureCountBefore": 35,
+  "boneTextureCountAfter": 35,
+  "performanceScenarios": 20,
+  "desktopResults": [
+    {
+      "count": 30,
+      "fps": 38.5,
+      "p95Ms": 31.8,
+      "over50msPercent": 0
+    },
+    {
+      "count": 60,
+      "fps": 39.5,
+      "p95Ms": 31.9,
+      "over50msPercent": 0
+    },
+    {
+      "count": 100,
+      "fps": 40,
+      "p95Ms": 31.8,
+      "over50msPercent": 0
+    },
+    {
+      "count": 150,
+      "fps": 31,
+      "p95Ms": 52,
+      "over50msPercent": 7.7
+    }
+  ],
+  "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": [
+    1280,
+    720
+  ],
+  "regression": {
+    "command": "node --experimental-default-type=module prototype/data/progression.test.mjs",
+    "passed": 23,
+    "enabledCards": 78
+  },
+  "limitations": [
+    "10-second samples after 3-second warmup; not a full run",
+    "One enemy appearance, invulnerable player and enemies in stress mode",
+    "FPS varied between runs; 60 FPS is not guaranteed",
+    "Mobile and other hardware not tested"
+  ],
+  "scope": "One free Mage and one free Skeleton Warrior asset integrated in the original game through an opt-in sample mode"
+}

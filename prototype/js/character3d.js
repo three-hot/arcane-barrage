@@ -3,6 +3,7 @@ import { makeSprite, makeShadow } from './pixel-sprites.js';
 import { artTexture } from './original-art.js';
 import { GLTFLoader } from '../style-lab/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from '../style-lab/jsm/utils/BufferGeometryUtils.js';
+import { kaykitEnabled, buildKaykitCharacter, animateKaykit, castKaykit, resetKaykit, elementKaykit } from './kaykit.js';
 
 export const ELEMENT_SPEC = {
   fire: {
@@ -55,6 +56,7 @@ const aimTurn = new THREE.Quaternion();
 
 // Keep the original illustration as a safe fallback for model load failure.
 export function buildCharacter(el = 'fire') {
+  if (kaykitEnabled) return buildKaykitCharacter(el);
   const element = ELEMENT_SPEC[el] ? el : 'fire';
   const root = new THREE.Group(); root.name = 'OriginalMage';
   const sprite = makeSprite(artTexture('hero'), 1.60, 1.75);
@@ -135,6 +137,7 @@ export function buildCharacter(el = 'fire') {
   return rig;
 }
 export function animateCharacter(rig, dt, state = {}) {
+  if (rig.kaykit) return animateKaykit(rig, dt, state);
   const dead = state.dead || 0, hurt = state.hurt || 0, dash = state.dash || 0;
   const moving = !!state.moving, casting = (state.casting || 0) > 0.1;
   if (rig.model) {
@@ -180,6 +183,7 @@ export function animateCharacter(rig, dt, state = {}) {
   rig.sprite.scale.set(1.60*size*castPulse, 1.75*size*castPulse, 1);
 }
 export function applyElement(rig, el) {
+  if (rig.kaykit) return elementKaykit(rig, el);
   if (!ELEMENT_SPEC[el] || rig.element === el) return;
   rig.element = el; rig.spec = ELEMENT_SPEC[el];
   rig.ring.material.color.setHex(rig.spec.core);
@@ -187,6 +191,7 @@ export function applyElement(rig, el) {
 
 // Visual-only event; combat launches its projectiles on its own clock.
 export function castCharacter(rig) {
+  if (rig.kaykit) return castKaykit(rig);
   if (!rig.castAction) return;
   // Combat fires immediately. Start the visual at its existing release pose
   // instead of postponing the projectile for the animation's wind-up.
@@ -198,6 +203,7 @@ export function castCharacter(rig) {
 }
 
 export function resetCharacter(rig) {
+  if (rig.kaykit) return resetKaykit(rig);
   if (!rig.mixer) return;
   rig.castAction.stop(); rig.castRemaining = 0;
   rig.current.stop(); rig.idle.reset().setEffectiveWeight(1).play(); rig.current = rig.idle;

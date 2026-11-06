@@ -1,0 +1,381 @@
+{
+  "results": [
+    {
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 1,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "original"
+      },
+      "count": 30,
+      "actualCountMin": 30,
+      "actualCountMax": 30,
+      "quality": "high",
+      "pixelRatio": 1,
+      "warmupSeconds": 3,
+      "requestedSeconds": 10,
+      "wallSeconds": 10.003599999997764,
+      "frames": 600,
+      "fps": 59.934671208382866,
+      "frameMsMean": 16.684833333333334,
+      "frameMsP95": 16.80000000000109,
+      "frameMsMax": 17,
+      "over33msPercent": 0,
+      "over50msPercent": 0,
+      "workMsMean": 3.691666666666667,
+      "drawCallsMax": 279,
+      "trianglesMax": 75246,
+      "snapshot": {
+        "phase": "combat",
+        "stressCount": 30,
+        "enemies": 30,
+        "loadedEnemyModels": 0,
+        "playerLoaded": true,
+        "playerClips": [
+          "idle",
+          "walk",
+          "cast"
+        ],
+        "projectiles": 0,
+        "drawCalls": 175,
+        "geometries": 48,
+        "textures": 27
+      }
+    },
+    {
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 1,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "original"
+      },
+      "count": 60,
+      "actualCountMin": 60,
+      "actualCountMax": 60,
+      "quality": "high",
+      "pixelRatio": 1,
+      "warmupSeconds": 3,
+      "requestedSeconds": 10,
+      "wallSeconds": 10.012300000000746,
+      "frames": 600,
+      "fps": 59.93646734461472,
+      "frameMsMean": 16.68433333333333,
+      "frameMsP95": 16.80000000000291,
+      "frameMsMax": 17,
+      "over33msPercent": 0,
+      "over50msPercent": 0,
+      "workMsMean": 4.583000000100583,
+      "drawCallsMax": 464,
+      "trianglesMax": 81494,
+      "snapshot": {
+        "phase": "combat",
+        "stressCount": 60,
+        "enemies": 60,
+        "loadedEnemyModels": 0,
+        "playerLoaded": true,
+        "playerClips": [
+          "idle",
+          "walk",
+          "cast"
+        ],
+        "projectiles": 1,
+        "drawCalls": 237,
+        "geometries": 50,
+        "textures": 27
+      }
+    },
+    {
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 1,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "original"
+      },
+      "count": 100,
+      "actualCountMin": 100,
+      "actualCountMax": 100,
+      "quality": "high",
+      "pixelRatio": 1,
+      "warmupSeconds": 3,
+      "requestedSeconds": 10,
+      "wallSeconds": 10.00560000000149,
+      "frames": 588,
+      "fps": 58.7377379977224,
+      "frameMsMean": 17.024829931972793,
+      "frameMsP95": 16.80000000000291,
+      "frameMsMax": 66.79999999999563,
+      "over33msPercent": 0.8503401360544218,
+      "over50msPercent": 0.3401360544217687,
+      "workMsMean": 6.51156462581993,
+      "drawCallsMax": 648,
+      "trianglesMax": 88726,
+      "snapshot": {
+        "phase": "combat",
+        "stressCount": 100,
+        "enemies": 100,
+        "loadedEnemyModels": 0,
+        "playerLoaded": true,
+        "playerClips": [
+          "idle",
+          "walk",
+          "cast"
+        ],
+        "projectiles": 0,
+        "drawCalls": 308,
+        "geometries": 49,
+        "textures": 27
+      }
+    },
+    {
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 1,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "original"
+      },
+      "count": 150,
+      "actualCountMin": 150,
+      "actualCountMax": 150,
+      "quality": "high",
+      "pixelRatio": 1,
+      "warmupSeconds": 3,
+      "requestedSeconds": 10,
+      "wallSeconds": 10.011699999999255,
+      "frames": 600,
+      "fps": 59.93467120838285,
+      "frameMsMean": 16.684833333333337,
+      "frameMsP95": 16.80000000000291,
+      "frameMsMax": 16.900000000001455,
+      "over33msPercent": 0,
+      "over50msPercent": 0,
+      "workMsMean": 7.102333333467444,
+      "drawCallsMax": 767,
+      "trianglesMax": 94812,
+      "snapshot": {
+        "phase": "combat",
+        "stressCount": 150,
+        "enemies": 150,
+        "loadedEnemyModels": 0,
+        "playerLoaded": true,
+        "playerClips": [
+          "idle",
+          "walk",
+          "cast"
+        ],
+        "projectiles": 0,
+        "drawCalls": 408,
+        "geometries": 54,
+        "textures": 27
+      }
+    },
+    {
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 1,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "kaykit"
+      },
+      "count": 30,
+      "actualCountMin": 30,
+      "actualCountMax": 30,
+      "quality": "high",
+      "pixelRatio": 1,
+      "warmupSeconds": 3,
+      "requestedSeconds": 10,
+      "wallSeconds": 10.004099999997765,
+      "frames": 600,
+      "fps": 59.93706608061535,
+      "frameMsMean": 16.684166666666666,
+      "frameMsP95": 16.800000000000182,
+      "frameMsMax": 16.900000000001455,
+      "over33msPercent": 0,
+      "over50msPercent": 0,
+      "workMsMean": 8.732833333257586,
+      "drawCallsMax": 358,
+      "trianglesMax": 232263,
+      "snapshot": {
+        "phase": "combat",
+        "stressCount": 30,
+        "enemies": 30,
+        "loadedEnemyModels": 30,
+        "playerLoaded": true,
+        "playerClips": [
+          "Idle",
+          "Running_A",
+          "Spellcast_Shoot"
+        ],
+        "projectiles": 0,
+        "drawCalls": 229,
+        "geometries": 59,
+        "textures": 65
+      }
+    },
+    {
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 1,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "kaykit"
+      },
+      "count": 60,
+      "actualCountMin": 60,
+      "actualCountMax": 60,
+      "quality": "high",
+      "pixelRatio": 1,
+      "warmupSeconds": 3,
+      "requestedSeconds": 10,
+      "wallSeconds": 10.006300000000746,
+      "frames": 566,
+      "fps": 56.54006752841988,
+      "frameMsMean": 17.686572438162543,
+      "frameMsP95": 33.29999999999927,
+      "frameMsMax": 33.5,
+      "over33msPercent": 3.0035335689045937,
+      "over50msPercent": 0,
+      "workMsMean": 14.717844523015586,
+      "drawCallsMax": 624,
+      "trianglesMax": 418883,
+      "snapshot": {
+        "phase": "combat",
+        "stressCount": 60,
+        "enemies": 60,
+        "loadedEnemyModels": 60,
+        "playerLoaded": true,
+        "playerClips": [
+          "Idle",
+          "Running_A",
+          "Spellcast_Shoot"
+        ],
+        "projectiles": 0,
+        "drawCalls": 388,
+        "geometries": 89,
+        "textures": 125
+      }
+    },
+    {
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 1,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "kaykit"
+      },
+      "count": 100,
+      "actualCountMin": 100,
+      "actualCountMax": 100,
+      "quality": "high",
+      "pixelRatio": 1,
+      "warmupSeconds": 3,
+      "requestedSeconds": 10,
+      "wallSeconds": 10.00720000000298,
+      "frames": 377,
+      "fps": 37.6702405099971,
+      "frameMsMean": 26.54615384615385,
+      "frameMsP95": 33.29999999999927,
+      "frameMsMax": 200,
+      "over33msPercent": 3.183023872679045,
+      "over50msPercent": 2.122015915119363,
+      "workMsMean": 21.180636604916828,
+      "drawCallsMax": 939,
+      "trianglesMax": 665215,
+      "snapshot": {
+        "phase": "combat",
+        "stressCount": 100,
+        "enemies": 100,
+        "loadedEnemyModels": 100,
+        "playerLoaded": true,
+        "playerClips": [
+          "Idle",
+          "Running_A",
+          "Spellcast_Shoot"
+        ],
+        "projectiles": 0,
+        "drawCalls": 576,
+        "geometries": 129,
+        "textures": 205
+      }
+    },
+    {
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 1,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "kaykit"
+      },
+      "count": 150,
+      "actualCountMin": 150,
+      "actualCountMax": 150,
+      "quality": "high",
+      "pixelRatio": 1,
+      "warmupSeconds": 3,
+      "requestedSeconds": 10,
+      "wallSeconds": 10.005800000000745,
+      "frames": 295,
+      "fps": 29.457286933945777,
+      "frameMsMean": 33.947457627118645,
+      "frameMsP95": 54.19999999999709,
+      "frameMsMax": 63.19999999999709,
+      "over33msPercent": 25.08474576271186,
+      "over50msPercent": 11.186440677966102,
+      "workMsMean": 31.16033898320491,
+      "drawCallsMax": 1167,
+      "trianglesMax": 963847,
+      "snapshot": {
+        "phase": "combat",
+        "stressCount": 150,
+        "enemies": 150,
+        "loadedEnemyModels": 150,
+        "playerLoaded": true,
+        "playerClips": [
+          "Idle",
+          "Running_A",
+          "Spellcast_Shoot"
+        ],
+        "projectiles": 0,
+        "drawCalls": 849,
+        "geometries": 183,
+        "textures": 305
+      }
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,55 @@
+{
+  "author": "Kay Lousberg",
+  "license": "CC0",
+  "packVersion": "official GitHub free 1.0",
+  "files": [
+    {
+      "file": "prototype/assets/kaykit/adventurers/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
+      "commit": "672074b73ba276876a19e8816ecdc5241817ab47",
+      "bytes": 891,
+      "sha256": "ae322141814056dda0deea7540d74c41d87aee1da319977cd1bd84ee5a923629",
+      "costUSD": 0
+    },
+    {
+      "file": "prototype/assets/kaykit/adventurers/Mage.glb",
+      "url": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Mage.glb",
+      "commit": "672074b73ba276876a19e8816ecdc5241817ab47",
+      "bytes": 3589240,
+      "sha256": "cf898585da33fab50c724d31605fb931eb2912e6d2280092141e98ca81ad507d",
+      "costUSD": 0
+    },
+    {
+      "file": "prototype/assets/kaykit/adventurers/mage_texture.png",
+      "url": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/mage_texture.png",
+      "commit": "672074b73ba276876a19e8816ecdc5241817ab47",
+      "bytes": 16311,
+      "sha256": "ea49f094b960402635fe51db9f1864960c97271b17f2e3554e5aca1b2bbba144",
+      "costUSD": 0
+    },
+    {
+      "file": "prototype/assets/kaykit/skeletons/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/15b62b9bad122f72926c10fb14d622c73819fa54/LICENSE.txt",
+      "commit": "15b62b9bad122f72926c10fb14d622c73819fa54",
+      "bytes": 914,
+      "sha256": "5d822abca4e08c5a91d329e5372b3dc605cba8d994f752cb0f7dfdb7a0a79954",
+      "costUSD": 0
+    },
+    {
+      "file": "prototype/assets/kaykit/skeletons/Skeleton_Warrior.glb",
+      "url": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/15b62b9bad122f72926c10fb14d622c73819fa54/addons/kaykit_character_pack_skeletons/Characters/gltf/Skeleton_Warrior.glb",
+      "commit": "15b62b9bad122f72926c10fb14d622c73819fa54",
+      "bytes": 4863620,
+      "sha256": "178b6fda810b814c250d8a2010c24dfd9b458b9006dd323353e620b7ff118bbe",
+      "costUSD": 0
+    },
+    {
+      "file": "prototype/assets/kaykit/skeletons/skeleton_texture.png",
+      "url": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/15b62b9bad122f72926c10fb14d622c73819fa54/addons/kaykit_character_pack_skeletons/Characters/gltf/skeleton_texture.png",
+      "commit": "15b62b9bad122f72926c10fb14d622c73819fa54",
+      "bytes": 17037,
+      "sha256": "15741a25c53e04fa9bf3beac3bc0de442359404b1ff9be863b892cb551ad3657",
+      "costUSD": 0
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { buildCharacter, animateCharacter, applyElement, castCharacter, resetCha
 import { EL, ORDER, counterMul, applyMainLevel } from './elements.js?v=20261028-f22c';
 import { buildEnemy, animateEnemy, releaseEnemy, ENEMY_VARIANTS } from './enemy3d.js?v=20261028-f22c';
 import { audio } from './audio.js?v=20261028-f22c';
+import { sampleSettings, installSample, recordSampleFrame } from './sample-controls.js';
 import { createProgression, rollOffers, applyOffer, advanceArea, defeatFinalBoss,
   canSwitchSub, switchSub, tickProgression, deriveSpellStats, effectiveCombatMods, SPECIALIZATIONS, chooseSpecialization, CARD_POOL } from './progression.js?v=20261028-f22c';
 
@@ -2782,6 +2783,7 @@ function startWave(w) {
 }
 
 function updateSpawns(dt) {
+  if (sampleSettings.stressCount !== null) return;
   if (!G.waveEnemies.length) return;
   G.spawnT -= dt;
   if (G.spawnT > 0) return;
@@ -3253,7 +3255,7 @@ function step(dt) {
   if (!P.alive) lose();
   else if (progression.mainLevel >= 3 && !progression.specialization) offerSpecialization();
   else if (pendingLevels) offerUpgrade();
-  else checkWaveClear(dt);
+  else if (sampleSettings.stressCount === null) checkWaveClear(dt);
   if (phase === 'combat' && progression.mainLevel >= 3 && !progression.specialization) offerSpecialization();
   if (G.comboT > 0) {
     G.comboT -= dt;
@@ -3292,6 +3294,8 @@ function setupQualityControl() {
 }
 function loop(now) {
   requestAnimationFrame(loop);
+  const workStart = performance.now();
+  const rawFrameMs = now - last;
   // Bound catch-up after OS stalls. Hidden/blurred pages pause rather than creating another loop.
   let elapsed = Math.min((now - last) / 1000, 0.25); last = now;
   const visualDt = Math.min(elapsed, 0.05);
@@ -3305,6 +3309,7 @@ function loop(now) {
     currentArea?.update(G.time, visualDt); fxUpdate(visualDt); updateFloats(visualDt);
   }
   updateCamera(visualDt); syncElementInstances(); renderer.render(scene, camera);
+  recordSampleFrame(rawFrameMs, performance.now() - workStart, renderer, now);
 }
 function buildPickers() {
   const row = document.getElementById('mainRow'); row.replaceChildren();
@@ -3317,6 +3322,7 @@ function buildPickers() {
   }
 }
 function startRun() {
+  sampleSettings.stressCount = null;
   clearXpDrops();
   combatRuntime = freshCombatRuntime(); mainSalvos.length = 0; pendingFireIgnition = false;
   audio.resetRun();
@@ -3456,4 +3462,27 @@ if (new URLSearchParams(location.search).has('debug')) {
     spawnEnemy, switchSub: element => { captureVitals(); progression = switchSub(progression, element); clearSubResiduals(); syncProgression(); },
     setProgression: state => { progression = state; syncProgression(); }, getProgression: () => progression };
 }
+
+installSample({renderer,
+  play: () => { setMain('fire'); startRun(); },
+  count: () => enemies.filter(e=>e.alive).length,
+  quality: mode => { qualityMode=mode; updateQuality(0); },
+  snapshot: () => ({phase,stressCount:sampleSettings.stressCount,enemies:enemies.filter(e=>e.alive).length,
+    loadedEnemyModels:enemies.filter(e=>e.alive&&e.mesh.userData.kaykitRig?.model).length,
+    playerLoaded:!!charRig.model,playerClips:charRig.kaykit?['Idle','Running_A','Spellcast_Shoot']:['idle','walk','cast'],
+    projectiles:projectiles.length,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),
+  stress: async count => {
+    setMain('fire');startRun();sampleSettings.stressCount=count;
+    for(const e of enemies)releaseRuntimeEnemy(e);enemies.length=0;G.waveEnemies=[];
+    P.iframe=1e6;
+    const pending=[];
+    for(let i=0;i<count;i++){
+      const a=i*2.39996323, r=4+Math.sqrt((i+.5)/count)*10;
+      const e=spawnEnemy('en_boar',new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r),'fire');
+      e.hp=Infinity;e.maxHp=Infinity;e.spawned=0;e.mesh.scale.setScalar(1);
+      if(e.mesh.userData.kaykitRig)pending.push(e.mesh.userData.kaykitRig.ready);
+    }
+    await Promise.all(pending);
+  }
+});
 

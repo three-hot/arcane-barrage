@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>元素弹幕 · Arcane Barrage</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="view"></canvas>
+
+  <!-- 战斗 HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-topleft">
+      <div class="bar-wrap hp">
+        <div class="bar-label">生命</div>
+        <div class="bar"><div id="hpFill" class="fill"></div><span id="hpText" class="bar-text">100/100</span></div>
+      </div>
+      <div class="bar-wrap sp">
+        <div class="bar-label">护盾</div>
+        <div class="bar"><div id="spFill" class="fill"></div><span id="spText" class="bar-text">0/0</span></div>
+      </div>
+      <div class="bar-wrap xp">
+        <div class="bar-label">Lv<span id="lvNum">1</span></div>
+        <div class="bar"><div id="xpFill" class="fill"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-topright">
+      <div id="waveInfo">波次 1 / 8</div>
+      <div id="enemyCount">剩余 0</div>
+      <div id="timer">00:00</div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="slot-group">
+        <div class="slot main-slot" id="slotMain">
+          <div class="slot-tag">主位</div>
+          <div class="slot-icon" id="mainIcon">—</div>
+          <div class="slot-name" id="mainName">未绑定</div>
+        </div>
+        <div class="slot-plus">+</div>
+        <div class="slot sub-slot" id="slotSub">
+          <div class="slot-tag">辅位</div>
+          <div class="slot-icon" id="subIcon">—</div>
+          <div class="slot-name" id="subName">未绑定</div>
+        </div>
+      </div>
+      <div class="skill-group">
+        <div class="skill" id="skDash"><b>空格</b><span>闪避</span><i class="cd" id="cdDash"></i></div>
+        <div class="skill" id="skBurst"><b>E</b><span>元素爆发</span><i class="cd" id="cdBurst"></i></div>
+        <div class="skill" id="skBlink"><b>Q</b><span>瞬闪</span><i class="cd" id="cdBlink"></i></div>
+      </div>
+    </div>
+
+    <div id="comboWrap"><span id="comboNum">0</span><span class="combo-label">连击</span></div>
+  </div>
+
+  <!-- 准心 -->
+  <div id="reticle" class="hidden">
+    <div class="ret-dot"></div>
+    <div class="ret-ring"></div>
+    <div id="chargeRing"></div>
+  </div>
+
+  <!-- 伤害飘字层 -->
+  <div id="floatLayer"></div>
+
+  <!-- 序章字幕 -->
+  <div id="cinematic" class="hidden">
+    <div class="cine-text" id="cineText"></div>
+  </div>
+
+  <!-- 选卡界面 -->
+  <div id="cardScreen" class="hidden">
+    <div class="card-title" id="cardTitle">选择你的力量</div>
+    <div class="card-sub" id="cardSub">升级 · Lv 2</div>
+    <div class="card-row" id="cardRow"></div>
+  </div>
+
+  <!-- 主菜单 -->
+  <div id="menu" class="screen">
+    <div class="menu-inner">
+      <div class="menu-kicker">ARCANE BARRAGE</div>
+      <h1>元素弹幕</h1>
+      <p class="menu-desc">五系元素，一主一辅。走位即输出。</p>
+      <button id="btnStart" class="btn-primary">开始 · 元素之主</button>
+      <button id="btnSkipPrologue" class="btn-ghost">跳过序章，直接挑战</button>
+      <div class="menu-hint">
+        <span><b>WASD</b> 移动</span>
+        <span><b>鼠标</b> 瞄准</span>
+        <span><b>左键</b> 发射</span>
+        <span><b>空格</b> 闪避</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结算 -->
+  <div id="result" class="screen hidden">
+    <div class="menu-inner">
+      <h1 id="resultTitle">力量回归</h1>
+      <div class="result-stats" id="resultStats"></div>
+      <button id="btnRestart" class="btn-primary">再来一局</button>
+      <button id="btnMenu" class="btn-ghost">返回主菜单</button>
+    </div>
+  </div>
+
+  <div id="loading" class="screen">
+    <div class="menu-inner"><div class="spin"></div><p>正在铸造元素…</p></div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/": "./vendor/" } }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

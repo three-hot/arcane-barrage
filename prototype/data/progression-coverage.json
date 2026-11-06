@@ -1,0 +1,441 @@
+{
+  "source": "AB03-cards.json",
+  "sourceCount": 78,
+  "enabledCount": 78,
+  "deferredCount": 0,
+  "supportedStats": [
+    "splash",
+    "pierceBonus",
+    "projSpeed",
+    "bounceBonus",
+    "bounceFalloff",
+    "projRadius",
+    "extraShots",
+    "homing",
+    "maxHpMul",
+    "damage",
+    "fireRate",
+    "moveSpeed",
+    "critChance",
+    "critMult",
+    "maxHp",
+    "shieldMax",
+    "dashCd",
+    "burnDps",
+    "lifesteal",
+    "xpGain",
+    "healNow",
+    "dashIframe",
+    "sub_level",
+    "subPower",
+    "subRadius",
+    "subDuration",
+    "subStackMax",
+    "subLifesteal",
+    "mainBurnOnHit",
+    "fireTrailOnHit",
+    "slowPower",
+    "hitShield",
+    "mainVineOnHit",
+    "slotSkillPower",
+    "resonanceGain",
+    "subExplode",
+    "subTargets",
+    "subRepeatChance",
+    "overloadDur",
+    "staticChance",
+    "thornArmor",
+    "pierceVuln",
+    "consecutiveBonus",
+    "burstEveryN",
+    "splashChain",
+    "periodicLightning",
+    "tideEveryN",
+    "quakeEveryN",
+    "boomerang",
+    "bounceTrail",
+    "waterVortex",
+    "earthSpike",
+    "stoneWall",
+    "subInterval",
+    "subFocus",
+    "subDetonate",
+    "subEcho",
+    "deepWaterOnHit",
+    "vineAutoGrow",
+    "earthRingOnInterval",
+    "burnMaxStacks",
+    "fireSeaOnInterval",
+    "windRingOnInterval",
+    "bounceLightning"
+  ],
+  "enabledIds": [
+    "ms_fire_01",
+    "ms_fire_02",
+    "ms_fire_03",
+    "ms_fire_04",
+    "ms_fire_05",
+    "ms_wind_01",
+    "ms_wind_02",
+    "ms_wind_03",
+    "ms_wind_04",
+    "ms_wind_05",
+    "ms_thunder_01",
+    "ms_thunder_02",
+    "ms_thunder_03",
+    "ms_thunder_04",
+    "ms_thunder_05",
+    "ms_water_01",
+    "ms_water_02",
+    "ms_water_03",
+    "ms_water_04",
+    "ms_water_05",
+    "ms_wood_01",
+    "ms_wood_02",
+    "ms_wood_03",
+    "ms_wood_04",
+    "ms_wood_05",
+    "ms_earth_01",
+    "ms_earth_02",
+    "ms_earth_03",
+    "ms_earth_04",
+    "ms_earth_05",
+    "se_fire",
+    "se_wind",
+    "se_thunder",
+    "se_water",
+    "se_wood",
+    "se_earth",
+    "sl_01",
+    "sl_02",
+    "sl_03",
+    "sl_04",
+    "sl_05",
+    "sl_06",
+    "ss_01",
+    "ss_02",
+    "ss_03",
+    "ss_04",
+    "ss_05",
+    "ss_06",
+    "ss_07",
+    "ss_08",
+    "ss_09",
+    "ss_10",
+    "ss_11",
+    "ss_12",
+    "g_01",
+    "g_02",
+    "g_03",
+    "g_04",
+    "g_05",
+    "g_06",
+    "g_07",
+    "g_08",
+    "g_09",
+    "g_10",
+    "g_13",
+    "g_15",
+    "g_16",
+    "g_17",
+    "g_18",
+    "g_20",
+    "g_22",
+    "g_24",
+    "ev_fire",
+    "ev_wind",
+    "ev_thunder",
+    "ev_water",
+    "ev_wood",
+    "ev_earth"
+  ],
+  "deferred": [],
+  "verification": {
+    "pureFunctionTests": {
+      "command": "node --experimental-default-type=module prototype/data/progression.test.mjs",
+      "passedGroups": 22,
+      "includes": "All six elements x 34 choices; eleven expansion cards exact effects and immutability; slot retention; bounds and eligibility"
+    },
+    "combatEvidence": {
+      "owner": "technical-lead /root/audit",
+      "status": "Evidence file read: eleven effect Chrome probes and final 54/54 DOM selection path passed; current F18 expansion not yet accepted",
+      "mainSha256": "8A710EE08B95756C125A77DF09A48FD77957957F4916CCD411C79A36E1841903",
+      "evidencePath": "E:/project/硅基拍档-output/专家组/产品与开发/游戏开发组/employees/technical-lead/memory/sessions/20261027-F05-扩展卡验证.md"
+    }
+  },
+  "F10": {
+    "addedCardIds": [
+      "ms_fire_02",
+      "ms_fire_03",
+      "ms_water_02",
+      "ms_water_04",
+      "ms_wood_03",
+      "sl_04",
+      "sl_06",
+      "ss_01",
+      "ss_03",
+      "ss_08",
+      "g_24"
+    ],
+    "newStats": [
+      "mainBurnOnHit",
+      "fireTrailOnHit",
+      "slowPower",
+      "hitShield",
+      "mainVineOnHit",
+      "slotSkillPower",
+      "resonanceGain",
+      "subExplode",
+      "subTargets",
+      "subRepeatChance",
+      "overloadDur"
+    ],
+    "interface": "No API changes. Eleven new mods are additive with default zero; overloadDur is seconds. Combat owns actual hit/interval/resonance effects; card state only stores their levels.",
+    "eligibility": "Existing main-element/min-level, sub presence/headroom/maxStack constraints unchanged. Per-element effective sub stats filtered as before."
+  },
+  "F19": {
+    "status": "All 24 previously deferred cards enabled after technical real Chrome effect probes; 78 total and zero deferred. Final 78-card real selection regression pending.",
+    "batches": [
+      {
+        "ids": [
+          "ms_thunder_04",
+          "ms_wood_04",
+          "ms_wind_03",
+          "ms_wind_05",
+          "ms_fire_04",
+          "ms_fire_05"
+        ],
+        "combatEvidence": {
+          "source": "technical-lead /root/audit live message",
+          "status": "Owner reports real Chrome probes passed: probability thresholds, HP-only attacker reflection, vulnerability two layers six seconds, consecutive resets/cap, 5-hit full-round burst, one-generation splash; 61-target bounded events, pause/reset/source ownership; no pageerror",
+          "evidencePath": null,
+          "selection": {
+            "count": 60,
+            "passed": 60,
+            "failures": [],
+            "pageErrors": []
+          },
+          "mainSha256": "D1AE4A7699FB09C22381636DED7E0711F894308C5B172B05FC6E926A42E3132A"
+        },
+        "adaptations": [
+          {
+            "id": "ms_fire_04",
+            "maxStack": 1,
+            "desc": "每 5 次主位直击后，下一轮发射的所有火弹必定暴击，溅射半径翻倍；仅可选择一次。"
+          },
+          {
+            "id": "ms_fire_05",
+            "maxStack": 2,
+            "desc": "一级溅射命中的敌人各产生一次次级爆炸，伤害为该次溅射的 50%；第二张卡提升至 100%。只扩散一代，每目标每代最多受击一次。"
+          },
+          {
+            "id": "ms_wind_03",
+            "maxStack": 2,
+            "desc": "风主直击后为目标施加 6 秒易伤，最多两层；每层令后续风主直击伤害 +15%。第二张卡使每层易伤提升至 +30%。"
+          },
+          {
+            "id": "ms_wind_05",
+            "maxStack": 2,
+            "desc": "对同一目标的连续风主直击，从第二击起每击伤害 +12%，最多 +60%；换目标重置。第二张卡使每击增量提升至 +24%。"
+          },
+          {
+            "id": "ms_thunder_04",
+            "maxStack": 2,
+            "desc": "主位雷弹直击时，25% 概率使目标麻痹 0.8 秒；每层增加 25% 概率，最多两层。"
+          },
+          {
+            "id": "ms_wood_04",
+            "maxStack": 2,
+            "desc": "实际生命受损时，向该次伤害的攻击者反弹生命损失的 30%；两层为 60%。护盾、无敌和环境伤害不触发。"
+          }
+        ]
+      },
+      {
+        "ids": [
+          "ms_thunder_05",
+          "ms_water_05",
+          "ms_earth_05"
+        ],
+        "combatEvidence": {
+          "source": "technical-lead /root/audit live stdout",
+          "status": "7.99/8 second lightning 141.96 = 2x70.98; 5.99/6 second 12-direction water ring ratio .6; 9.99/10 second radius8 quake stun1.2 interrupt no damage; pause frozen, restart clears, empty target skips without catchup; pageerror=[]",
+          "evidencePath": null
+        },
+        "adaptations": [
+          {
+            "id": "ms_thunder_05",
+            "maxStack": 1,
+            "desc": "每 8 秒随机对一名存活敌人落雷，造成当前主位基础弹伤的 2 倍伤害。无额外范围伤害，不触发辅位；仅可选择一次。"
+          },
+          {
+            "id": "ms_water_05",
+            "maxStack": 1,
+            "desc": "每 6 秒向 12 个方向发射水弹，每弹为当前主位基础弹伤的 60%，保留撞弹能力；不触发辅位及其他主位命中特效。仅可选择一次。"
+          },
+          {
+            "id": "ms_earth_05",
+            "maxStack": 1,
+            "desc": "每 10 秒震地，使 8m 内敌人眩晕 1.2 秒并中断冲锋和前摇，不造成伤害；仅可选择一次。"
+          }
+        ],
+        "initialValues": "main.js COMBAT_INITIALS: lightning 2x, water 12 projectiles x.6, quake radius 8m. Cards one-time to prevent inverse interval stacking."
+      },
+      {
+        "ids": [
+          "ms_wind_04",
+          "ms_thunder_03",
+          "ms_water_03",
+          "ms_earth_03",
+          "ms_earth_02"
+        ],
+        "combatEvidence": {
+          "source": "technical-lead /root/audit live stdout",
+          "status": "Boomerang exactly two hits and final projectiles0; line trail center17.5/side0 expiry.61; vortex pull1.3m/damage4.2; spike push1.05m/damage4.9; wall blocks enemy bullet only, pause frozen, expiry and restart clean; pageerror=[]",
+          "evidencePath": null
+        },
+        "adaptations": [
+          {
+            "id": "ms_wind_04",
+            "maxStack": 1,
+            "desc": "风弹到达射程或耗尽去程穿透后，返回玩家当前位置；每程对同一敌人最多命中一次，返程恢复原穿透次数。仅可选择一次。"
+          },
+          {
+            "id": "ms_thunder_03",
+            "maxStack": 2,
+            "desc": "雷弹弹跳路径留下 0.6 秒、宽 0.8m 的雷痕，每秒伤害为本次直击伤害的 50%；第二张卡使雷痕伤害翻倍。"
+          },
+          {
+            "id": "ms_water_03",
+            "maxStack": 2,
+            "desc": "主位命中处生成半径 2m、持续 2 秒的漩涡，每秒伤害 12，每秒吸附 4m（Boss 为四分之一）；第二张卡使伤害翻倍。"
+          },
+          {
+            "id": "ms_earth_02",
+            "maxStack": 2,
+            "desc": "主位命中处生成一段宽高各 1.5m、持续 4 秒的石墙，仅阻挡敌方弹幕；第二张卡生成两段。场上最多 64 段，近点同向刷新。"
+          },
+          {
+            "id": "ms_earth_03",
+            "maxStack": 2,
+            "desc": "主位命中处生成半径 2.2m、持续 3 秒的地刺，每秒伤害 14，并每秒径向推挤 3m（Boss 为四分之一）；第二张卡使伤害翻倍。"
+          }
+        ]
+      },
+      {
+        "ids": [
+          "ss_05",
+          "ss_09"
+        ],
+        "combatEvidence": {
+          "source": "technical-lead /root/audit live stdout",
+          "status": "Real Chrome SwiftShader applySub: 100 hits baseline100, interval.85=117,.7225=138; focus wood .2 gives7/8.4/9.8/11.2/12.6/14 capped; .4 gives7/9.8/12.6/14 capped; target switch7, sub switch streak0; pageErrors=[]",
+          "evidencePath": null
+        },
+        "adaptations": [
+          {
+            "id": "ss_05",
+            "maxStack": 2,
+            "desc": "每次真实主位命中仍触发一次残留，并累计额外触发次数，使平均触发间隔等效乘以 0.85；第二张累乘至 0.7225。没有命中时不会自动产生残留。"
+          },
+          {
+            "id": "ss_09",
+            "maxStack": 2,
+            "desc": "同一目标从第二次顶层残留触发起，每次伤害 +20%，最多 +100%；第二张使每次增量提升至 +40%。换目标或换辅位重置，仅适用于火、风、木、土。"
+          }
+        ],
+        "eligibility": "subInterval all six; subFocus fire/wind/wood/earth only. Already-owned skills retain stacks on element switch."
+      },
+      {
+        "ids": [
+          "ss_10",
+          "ss_11"
+        ],
+        "combatEvidence": {
+          "source": "technical-lead /root/audit live stdout",
+          "status": "Echo sixth wind damage/radius42,.22 to84,.44 then base; wood7,2.4 to14,4.8; earth9,2 to18,4. Natural expiry fire/thunder/wood/earth20 or40 at two layers; three wind fragments60; switch/dead owner0; pause frozen; reset zones/count/credit0; pageErrors=[]",
+          "evidencePath": null
+        },
+        "adaptations": [
+          {
+            "id": "ss_10",
+            "maxStack": 2,
+            "desc": "残留自然到期时，在 2.4m 内爆发，每张卡造成 20 点伤害；命中提前消失、来源死亡、换辅位或区域卸载不触发。不适用于水盾。"
+          },
+          {
+            "id": "ss_11",
+            "maxStack": 1,
+            "desc": "前 5 次顶层残留触发后，第 6 次范围与伤害翻倍，第 7 次重新计数；二次触发不计数，换辅位清零。仅适用于风、木、土，限选一次。"
+          }
+        ],
+        "eligibility": "Detonate all but water. Echo only wind/wood/earth; one-time. Natural expiry only, secondary effects do not advance focus/echo."
+      },
+      {
+        "ids": [
+          "ev_water",
+          "ev_wood",
+          "ev_earth"
+        ],
+        "combatEvidence": {
+          "source": "technical-lead /root/audit live stdout",
+          "status": "72/72 DOM cards passed. Water volume1.8, zone3m/3s/12DPS tick4.2 slow.55; wood4s spawn then radius2.64 at1s; earth6s annulus inner0/mid6.3/outer0 even overlapping; switching clears fusion and timer; pause frozen/reset0; no pageErrors",
+          "evidencePath": null
+        },
+        "adaptations": [
+          {
+            "id": "ev_water",
+            "maxStack": 1,
+            "desc": "主辅同为水时生效：重弹体积 ×1.8（半径约 ×1.216）；命中生成半径 3m、持续 3 秒的深水区，每秒伤害 12、减速 45%。换辅位立即关闭并清除进化区域。"
+          },
+          {
+            "id": "ev_wood",
+            "maxStack": 1,
+            "desc": "主辅同为木时生效：每 4 秒在随机存活敌人脚下生藤蔓，半径 2.4m、持续 2.6 秒、每秒伤害 7、减速 60%；半径每秒增长初始值的 10%。换辅位清除并重置计时。"
+          },
+          {
+            "id": "ev_earth",
+            "maxStack": 1,
+            "desc": "主辅同为土时生效：每 6 秒在脚下生成内半径 2m、外半径 4m 的地刺环，持续 8 秒、每秒伤害 18、减速 50%；重叠取最大伤害。换辅位清除并重置计时。"
+          }
+        ],
+        "interface": "Evolution effects stored in evolutions/cardStacks only. effectiveCombatMods and deriveSpellStats gate by current same-element sub; switch away disables and return restores without rereward."
+      },
+      {
+        "ids": [
+          "ev_fire",
+          "ev_wind",
+          "ev_thunder"
+        ],
+        "combatEvidence": {
+          "source": "technical-lead /root/audit live stdout",
+          "status": "Fire150 burn stacks in1cohort, .4s damage660; 3s12 flame projectiles x.5; wind110 distinct hits with Infinity and no repeats,2.5s12 ring; thunder110 distinct hits,109 extra bolts damage5450, no recursion; switching disables fusion and repairs existing projectile limits, resets; no pageErrors",
+          "evidencePath": null
+        },
+        "adaptations": [
+          {
+            "id": "ev_fire",
+            "maxStack": 1,
+            "desc": "主辅同为火时生效：灼烧不设层数上限，每层自然持续 3.2 秒；每 3 秒喷发 12 向火焰，每发为主伤 50%、速度 18m/s、寿命 0.8 秒、半径 0.35m，不触发主辅特效。换辅位清进化灼烧与弹体并重置计时。"
+          },
+          {
+            "id": "ev_wind",
+            "maxStack": 1,
+            "desc": "主辅同为风时生效：穿透不设次数上限，每敌每弹至多一次；每 2.5 秒喷发 12 向风刃，每发为主伤 60%、速度 30m/s、寿命 1.5 秒、半径 0.3m。换辅位清进化弹体并恢复普通穿透。"
+          },
+          {
+            "id": "ev_thunder",
+            "maxStack": 1,
+            "desc": "主辅同为雷时生效：弹跳不设次数上限，同一目标不回跳；每次找到下一跳目标时，额外落雷造成当时主弹伤害的 50%，不递归触发。换辅位恢复普通弹跳次数。"
+          }
+        ],
+        "runtime": "Fire burnMaxStacks and wind/thunder pierce/bounce derive Infinity only while active. Raw state remains finite and serializable. Original99 sentinel mapped to true runtime unbounded distinct-target behavior."
+      }
+    ],
+    "preparedInterface": "effectiveCombatMods exported; evolutionary card choices recorded separately and gated by current same-element sub. Evolution cards remain deferred."
+  },
+  "interfaceCurrent": {
+    "effectiveCombatMods": "Use for active combat-only evolution modifiers; ordinary state.mods remain unchanged by evolution choices.",
+    "evolutions": "state.evolutions[element]=cardId records ownership; cardStacks also records one-time pick. Same main/sub identity required for activation.",
+    "derivedInfinity": "Infinity only in derived runtime views, not serialized state.",
+    "adaptionLocation": "CARD_REVISIONS in progression.js; source AB03-cards.json unchanged."
+  }
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>魔法远征 · 怪物肉鸽</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud">
+  <div class="top-left">
+    <div class="bar hp"><i id="hpFill"></i><span id="hpText">100/100</span></div>
+    <div class="bar sp"><i id="spFill"></i><span id="spText">0/60</span></div>
+    <div class="bar xp"><i id="xpFill"></i><span id="lvText">Lv1</span></div>
+  </div>
+  <div class="top-right">
+    <div id="waveText">第 1 波</div>
+    <div id="killText">击杀 0</div>
+    <div id="timeText">00:00</div>
+  </div>
+  <div class="bottom">
+    <div class="slots">
+      <div class="slot" id="slotMain"><em>主位</em><b id="mainIcon">—</b><s id="mainName">未选</s></div>
+      <div class="plus">+</div>
+      <div class="slot" id="slotSub"><em>辅位</em><b id="subIcon">—</b><s id="subName">空</s></div>
+    </div>
+    <div class="skills">
+      <div class="sk" id="skDash"><b>空格</b><s>闪避</s><i id="cdDash"></i></div>
+      <div class="sk" id="skSwitch"><b>Q</b><s>换辅位</s><i id="cdSwitch"></i><small class="cooldown-text" id="cdSwitchText">未解锁</small></div>
+    </div>
+  </div>
+  <button id="btnPause" class="hud-button" type="button" aria-label="暂停游戏">Ⅱ 暂停</button>
+  <button id="btnSound" class="hud-button sound-toggle" data-audio-toggle type="button" aria-label="&#38899;&#25928;&#65306;&#24320;&#65292;&#28857;&#20987;&#38745;&#38899;" aria-pressed="false" title="&#38899;&#25928;&#65306;&#24320;&#65292;&#28857;&#20987;&#38745;&#38899;">&#9835; &#38899;&#25928;&#65306;&#24320;</button>
+  <div class="control-hint" aria-label="操作说明">
+    <span><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动</span>
+    <span><kbd>空格</kbd> 闪避</span>
+    <span><kbd>Q</kbd> 换辅位</span>
+  </div>
+  <div id="combo"></div>
+</div>
+
+<div id="reticle"><div class="dot"></div><div class="ring"></div></div>
+<div id="floats"></div>
+
+<div id="pickMain" class="screen">
+  <div class="inner">
+    <p class="eyebrow">魔法远征 · 怪物肉鸽</p>
+    <h1>选择主位法术</h1>
+    <p class="sub">选定后本局固定。你的法术会自动攻击附近怪物，专心走位求生。</p>
+    <div class="start-guide">
+      <span><b>击败怪物</b>，获得经验并升级</span>
+      <span><b>升级暂停</b>，从三项随机成长中选择一项</span>
+      <span><b>抵达第二区并解锁辅位</b>后，按 Q 打开切换面板</span>
+    </div>
+    <p class="key-guide"><kbd>W A S D</kbd> / <kbd>方向键</kbd> 移动　·　<kbd>空格</kbd> 闪避</p>
+    <button class="action-button audio-toggle" data-audio-toggle type="button" aria-label="&#38899;&#25928;&#65306;&#24320;&#65292;&#28857;&#20987;&#38745;&#38899;" aria-pressed="false" title="&#38899;&#25928;&#65306;&#24320;&#65292;&#28857;&#20987;&#38745;&#38899;">&#9835; &#38899;&#25928;&#65306;&#24320;</button>
+    <div class="row" id="mainRow"></div>
+  </div>
+</div>
+
+<div id="pickSub" class="screen hidden">
+  <div class="inner">
+    <h1>选择辅位</h1>
+    <p class="sub">辅位可随时更换（12 秒冷却）</p>
+    <div class="row" id="subRow"></div>
+  </div>
+</div>
+
+<div id="over" class="screen hidden">
+  <div class="inner">
+    <h1 id="overTitle">结束</h1>
+    <p class="sub">本局已结算 · 查看记录后可重新选择主位</p>
+    <div id="overStats"></div>
+    <button id="btnRestart">再来一局</button>
+  </div>
+</div>
+
+<div id="runChoices" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="runChoicesTitle">
+  <div class="inner run-panel">
+    <p class="eyebrow">成长暂停</p>
+    <h1 id="runChoicesTitle">选择一项法术成长</h1>
+    <p class="sub">三项随机成长中选一项；确认后立即生效，战斗随后继续。</p>
+    <div class="row run-row" id="runChoiceRow" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="runPause" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="runPauseTitle">
+  <div class="inner run-panel">
+    <p class="eyebrow">远征暂停</p>
+    <h1 id="runPauseTitle">暂停中</h1>
+    <p class="sub">战斗与计时已暂停。继续后恢复当前战斗。</p>
+    <div class="action-row">
+      <button id="runResume" class="action-button primary" type="button">继续战斗</button>
+      <button id="runRestart" class="action-button" type="button">重新开局</button>
+      <button class="action-button audio-toggle" data-audio-toggle type="button" aria-label="&#38899;&#25928;&#65306;&#24320;&#65292;&#28857;&#20987;&#38745;&#38899;" aria-pressed="false" title="&#38899;&#25928;&#65306;&#24320;&#65292;&#28857;&#20987;&#38745;&#38899;">&#9835; &#38899;&#25928;&#65306;&#24320;</button>
+    </div>
+  </div>
+</div>
+
+<div id="runSwitch" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="runSwitchTitle">
+  <div class="inner run-panel">
+    <p class="eyebrow">辅位法术</p>
+    <h1 id="runSwitchTitle">切换辅位</h1>
+    <p class="sub">切换后进入 12 秒冷却，并有短暂切换硬直。</p>
+    <p class="switch-status" id="runSwitchStatus" aria-live="polite">选择已解锁的辅位法术。</p>
+    <div class="row run-row" id="runSwitchRow" aria-live="polite"></div>
+    <button id="runSwitchClose" class="action-button" type="button">返回战斗</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./three.module.js" } }
+</script>
+<script type="module" src="js/main.js?v=20261028-f22c"></script>
+</body>
+</html>

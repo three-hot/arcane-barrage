@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "element": "fire",
+      "level": 7,
+      "phase": "combat"
+    },
+    {
+      "element": "wind",
+      "level": 2,
+      "phase": "combat"
+    },
+    {
+      "element": "thunder",
+      "level": 3,
+      "phase": "combat"
+    },
+    {
+      "element": "water",
+      "level": 4,
+      "phase": "combat"
+    },
+    {
+      "element": "wood",
+      "level": 5,
+      "phase": "combat"
+    },
+    {
+      "element": "earth",
+      "level": 6,
+      "phase": "combat"
+    }
+  ],
+  "errors": []
+}

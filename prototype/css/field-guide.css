@@ -59,7 +59,7 @@ body.painted-meadow #runPause .run-panel::before{width:auto;height:clamp(95px,19
 #prologueOverlay:not(.is-playing)>div::before{content:"";width:100%;height:clamp(95px,20vh,165px);background:url("../assets/journey-cover.webp") center 52%/cover;border-bottom:2px solid var(--brass)}
 @media(max-height:620px){#prologueOverlay:not(.is-playing)>div::before{display:none}body.painted-meadow #runPause .run-panel::before{height:74px}}
 #runPause .action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
-#runPause .action-row button{min-width:0;padding:9px}#runResume{grid-column:1/-1}
+#runPause .action-row button{min-width:0;padding:9px}#runResume,.spell-guide-link{grid-column:1/-1}.spell-guide-link{order:1;text-decoration:none}
 .slot{width:120px;grid-template-columns:27px 1fr}.slot s{white-space:nowrap}
 .sk:has(.cooldown-text){padding-bottom:10px}.cooldown-text{font-size:8px}
 @media(max-width:720px){

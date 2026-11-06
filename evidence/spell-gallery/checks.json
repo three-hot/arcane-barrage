@@ -1,0 +1,669 @@
+{
+  "results": [
+    {
+      "el": "fire",
+      "lv": 1,
+      "aux": "water",
+      "form": "fire-base",
+      "name": "爆裂弹",
+      "variant": "original-fire",
+      "maxShots": 2,
+      "maxBatch": 28,
+      "hits": 142.5664301486686,
+      "subTriggers": 7
+    },
+    {
+      "el": "fire",
+      "lv": 2,
+      "aux": "water",
+      "form": "fire-base",
+      "name": "爆裂弹",
+      "variant": "original-fire",
+      "maxShots": 1,
+      "maxBatch": 22,
+      "hits": 77.37256182794226,
+      "subTriggers": 4
+    },
+    {
+      "el": "fire",
+      "lv": 3,
+      "aux": "water",
+      "form": "fire-twin",
+      "name": "双联火球",
+      "variant": [
+        "fire",
+        3,
+        1
+      ],
+      "maxShots": 2,
+      "maxBatch": 45,
+      "hits": 182.6499820201425,
+      "subTriggers": 8
+    },
+    {
+      "el": "fire",
+      "lv": 4,
+      "aux": "water",
+      "form": "fire-twin",
+      "name": "双联火球",
+      "variant": [
+        "fire",
+        4,
+        1
+      ],
+      "maxShots": 4,
+      "maxBatch": 57,
+      "hits": 221.3448403843213,
+      "subTriggers": 8
+    },
+    {
+      "el": "fire",
+      "lv": 5,
+      "aux": "water",
+      "form": "fire-meteor",
+      "name": "陨石",
+      "variant": [
+        "fire",
+        5,
+        2
+      ],
+      "maxShots": 2,
+      "maxBatch": 28,
+      "hits": 272.20802410680335,
+      "subTriggers": 4
+    },
+    {
+      "el": "fire",
+      "lv": 6,
+      "aux": "water",
+      "form": "fire-meteor",
+      "name": "陨石",
+      "variant": [
+        "fire",
+        6,
+        2
+      ],
+      "maxShots": 5,
+      "maxBatch": 31,
+      "hits": 367.29181935009547,
+      "subTriggers": 4
+    },
+    {
+      "el": "fire",
+      "lv": 7,
+      "aux": "water",
+      "form": "fire-rain",
+      "name": "焚天陨石雨",
+      "variant": [
+        "fire",
+        7,
+        3
+      ],
+      "maxShots": 13,
+      "maxBatch": 75,
+      "hits": 2478.4337546981405,
+      "subTriggers": 20
+    },
+    {
+      "el": "wind",
+      "lv": 1,
+      "aux": "earth",
+      "form": "wind-base",
+      "name": "穿甲弹",
+      "variant": [
+        "wind",
+        1,
+        0
+      ],
+      "maxShots": 1,
+      "maxBatch": 25,
+      "hits": 227.24999999970896,
+      "subTriggers": 3
+    },
+    {
+      "el": "wind",
+      "lv": 2,
+      "aux": "earth",
+      "form": "wind-base",
+      "name": "穿甲弹",
+      "variant": [
+        "wind",
+        2,
+        0
+      ],
+      "maxShots": 1,
+      "maxBatch": 29,
+      "hits": 239.12999999971362,
+      "subTriggers": 3
+    },
+    {
+      "el": "wind",
+      "lv": 3,
+      "aux": "earth",
+      "form": "wind-twin",
+      "name": "双轨风针",
+      "variant": [
+        "wind",
+        3,
+        1
+      ],
+      "maxShots": 2,
+      "maxBatch": 40,
+      "hits": 303.6419999995269,
+      "subTriggers": 4
+    },
+    {
+      "el": "wind",
+      "lv": 4,
+      "aux": "earth",
+      "form": "wind-twin",
+      "name": "双轨风针",
+      "variant": [
+        "wind",
+        4,
+        1
+      ],
+      "maxShots": 2,
+      "maxBatch": 58,
+      "hits": 313.9379999996163,
+      "subTriggers": 4
+    },
+    {
+      "el": "wind",
+      "lv": 5,
+      "aux": "earth",
+      "form": "wind-blade",
+      "name": "裂空刃",
+      "variant": [
+        "wind",
+        5,
+        2
+      ],
+      "maxShots": 1,
+      "maxBatch": 35,
+      "hits": 310.3019999996759,
+      "subTriggers": 3
+    },
+    {
+      "el": "wind",
+      "lv": 6,
+      "aux": "earth",
+      "form": "wind-blade",
+      "name": "裂空刃",
+      "variant": [
+        "wind",
+        6,
+        2
+      ],
+      "maxShots": 1,
+      "maxBatch": 41,
+      "hits": 326.33999999967637,
+      "subTriggers": 3
+    },
+    {
+      "el": "wind",
+      "lv": 7,
+      "aux": "earth",
+      "form": "wind-corridor",
+      "name": "三叠风廊",
+      "variant": [
+        "wind",
+        7,
+        3
+      ],
+      "maxShots": 3,
+      "maxBatch": 80,
+      "hits": 722.7611999991932,
+      "subTriggers": 8
+    },
+    {
+      "el": "thunder",
+      "lv": 1,
+      "aux": "wood",
+      "form": "thunder-base",
+      "name": "连锁弹",
+      "variant": [
+        "thunder",
+        1,
+        0
+      ],
+      "maxShots": 1,
+      "maxBatch": 31,
+      "hits": 232.37535999983083,
+      "subTriggers": 4
+    },
+    {
+      "el": "thunder",
+      "lv": 2,
+      "aux": "wood",
+      "form": "thunder-base",
+      "name": "连锁弹",
+      "variant": [
+        "thunder",
+        2,
+        0
+      ],
+      "maxShots": 1,
+      "maxBatch": 36,
+      "hits": 245.76793919980992,
+      "subTriggers": 4
+    },
+    {
+      "el": "thunder",
+      "lv": 3,
+      "aux": "wood",
+      "form": "thunder-fork",
+      "name": "双叉雷链",
+      "variant": [
+        "thunder",
+        3,
+        1
+      ],
+      "maxShots": 2,
+      "maxBatch": 70,
+      "hits": 468.28726911958074,
+      "subTriggers": 8
+    },
+    {
+      "el": "thunder",
+      "lv": 4,
+      "aux": "wood",
+      "form": "thunder-fork",
+      "name": "双叉雷链",
+      "variant": [
+        "thunder",
+        4,
+        1
+      ],
+      "maxShots": 2,
+      "maxBatch": 92,
+      "hits": 487.4283796795644,
+      "subTriggers": 8
+    },
+    {
+      "el": "thunder",
+      "lv": 5,
+      "aux": "wood",
+      "form": "thunder-core",
+      "name": "脉冲雷核",
+      "variant": [
+        "thunder",
+        5,
+        2
+      ],
+      "maxShots": 1,
+      "maxBatch": 45,
+      "hits": 393.36089945584536,
+      "subTriggers": 4
+    },
+    {
+      "el": "thunder",
+      "lv": 6,
+      "aux": "wood",
+      "form": "thunder-core",
+      "name": "脉冲雷核",
+      "variant": [
+        "thunder",
+        6,
+        2
+      ],
+      "maxShots": 1,
+      "maxBatch": 51,
+      "hits": 426.0191304318141,
+      "subTriggers": 4
+    },
+    {
+      "el": "thunder",
+      "lv": 7,
+      "aux": "wood",
+      "form": "thunder-array",
+      "name": "三重雷阵",
+      "variant": [
+        "thunder",
+        7,
+        3
+      ],
+      "maxShots": 3,
+      "maxBatch": 88,
+      "hits": 998.8919097593753,
+      "subTriggers": 12
+    },
+    {
+      "el": "water",
+      "lv": 1,
+      "aux": "thunder",
+      "form": "water-base",
+      "name": "重弹",
+      "variant": [
+        "water",
+        1,
+        0
+      ],
+      "maxShots": 1,
+      "maxBatch": 41,
+      "hits": 166.74082732346142,
+      "subTriggers": 8
+    },
+    {
+      "el": "water",
+      "lv": 2,
+      "aux": "thunder",
+      "form": "water-base",
+      "name": "重弹",
+      "variant": [
+        "water",
+        2,
+        0
+      ],
+      "maxShots": 1,
+      "maxBatch": 45,
+      "hits": 141.621258986881,
+      "subTriggers": 8
+    },
+    {
+      "el": "water",
+      "lv": 3,
+      "aux": "thunder",
+      "form": "water-twin",
+      "name": "双涡重弹",
+      "variant": [
+        "water",
+        3,
+        1
+      ],
+      "maxShots": 2,
+      "maxBatch": 70,
+      "hits": 186.44112366926856,
+      "subTriggers": 12
+    },
+    {
+      "el": "water",
+      "lv": 4,
+      "aux": "thunder",
+      "form": "water-twin",
+      "name": "双涡重弹",
+      "variant": [
+        "water",
+        4,
+        1
+      ],
+      "maxShots": 2,
+      "maxBatch": 109,
+      "hits": 280.5493963139015,
+      "subTriggers": 16
+    },
+    {
+      "el": "water",
+      "lv": 5,
+      "aux": "thunder",
+      "form": "water-wall",
+      "name": "推进潮墙",
+      "variant": [
+        "water",
+        5,
+        2
+      ],
+      "maxShots": 1,
+      "maxBatch": 88,
+      "hits": 597.483031381038,
+      "subTriggers": 15
+    },
+    {
+      "el": "water",
+      "lv": 6,
+      "aux": "thunder",
+      "form": "water-wall",
+      "name": "推进潮墙",
+      "variant": [
+        "water",
+        6,
+        2
+      ],
+      "maxShots": 1,
+      "maxBatch": 95,
+      "hits": 667.4012584575685,
+      "subTriggers": 15
+    },
+    {
+      "el": "water",
+      "lv": 7,
+      "aux": "thunder",
+      "form": "water-triple",
+      "name": "三重潮汐",
+      "variant": [
+        "water",
+        7,
+        3
+      ],
+      "maxShots": 3,
+      "maxBatch": 122,
+      "hits": 894.1958146190736,
+      "subTriggers": 43
+    },
+    {
+      "el": "wood",
+      "lv": 1,
+      "aux": "fire",
+      "form": "wood-base",
+      "name": "追踪弹",
+      "variant": [
+        "wood",
+        1,
+        0
+      ],
+      "maxShots": 2,
+      "maxBatch": 22,
+      "hits": 22,
+      "subTriggers": 2
+    },
+    {
+      "el": "wood",
+      "lv": 2,
+      "aux": "fire",
+      "form": "wood-base",
+      "name": "追踪弹",
+      "variant": [
+        "wood",
+        2,
+        0
+      ],
+      "maxShots": 2,
+      "maxBatch": 24,
+      "hits": 26.839999999967404,
+      "subTriggers": 2
+    },
+    {
+      "el": "wood",
+      "lv": 3,
+      "aux": "fire",
+      "form": "wood-leaves",
+      "name": "三叶追魂",
+      "variant": [
+        "wood",
+        3,
+        1
+      ],
+      "maxShots": 3,
+      "maxBatch": 36,
+      "hits": 49.4208000000217,
+      "subTriggers": 3
+    },
+    {
+      "el": "wood",
+      "lv": 4,
+      "aux": "fire",
+      "form": "wood-leaves",
+      "name": "三叶追魂",
+      "variant": [
+        "wood",
+        4,
+        1
+      ],
+      "maxShots": 3,
+      "maxBatch": 56,
+      "hits": 43.82400000002235,
+      "subTriggers": 3
+    },
+    {
+      "el": "wood",
+      "lv": 5,
+      "aux": "fire",
+      "form": "wood-pod",
+      "name": "追踪种荚",
+      "variant": [
+        "wood",
+        5,
+        2
+      ],
+      "maxShots": 4,
+      "maxBatch": 32,
+      "hits": 54.92608000000473,
+      "subTriggers": 1
+    },
+    {
+      "el": "wood",
+      "lv": 6,
+      "aux": "fire",
+      "form": "wood-pod",
+      "name": "追踪种荚",
+      "variant": [
+        "wood",
+        6,
+        2
+      ],
+      "maxShots": 4,
+      "maxBatch": 35,
+      "hits": 54.70079999999143,
+      "subTriggers": 1
+    },
+    {
+      "el": "wood",
+      "lv": 7,
+      "aux": "fire",
+      "form": "wood-canopy",
+      "name": "森冠双荚",
+      "variant": [
+        "wood",
+        7,
+        3
+      ],
+      "maxShots": 8,
+      "maxBatch": 66,
+      "hits": 164.31076799990842,
+      "subTriggers": 2
+    },
+    {
+      "el": "earth",
+      "lv": 1,
+      "aux": "wind",
+      "form": "earth-base",
+      "name": "岩锤弹",
+      "variant": [
+        "earth",
+        1,
+        0
+      ],
+      "maxShots": 1,
+      "maxBatch": 82,
+      "hits": 207.0229722961085,
+      "subTriggers": 3
+    },
+    {
+      "el": "earth",
+      "lv": 2,
+      "aux": "wind",
+      "form": "earth-base",
+      "name": "岩锤弹",
+      "variant": [
+        "earth",
+        2,
+        0
+      ],
+      "maxShots": 1,
+      "maxBatch": 109,
+      "hits": 282.1033776929253,
+      "subTriggers": 4
+    },
+    {
+      "el": "earth",
+      "lv": 3,
+      "aux": "wind",
+      "form": "earth-triple",
+      "name": "三岩落",
+      "variant": [
+        "earth",
+        3,
+        1
+      ],
+      "maxShots": 3,
+      "maxBatch": 192,
+      "hits": 445.47958065371495,
+      "subTriggers": 10
+    },
+    {
+      "el": "earth",
+      "lv": 4,
+      "aux": "wind",
+      "form": "earth-triple",
+      "name": "三岩落",
+      "variant": [
+        "earth",
+        4,
+        1
+      ],
+      "maxShots": 3,
+      "maxBatch": 191,
+      "hits": 589.0611596676754,
+      "subTriggers": 11
+    },
+    {
+      "el": "earth",
+      "lv": 5,
+      "aux": "wind",
+      "form": "earth-ridge",
+      "name": "重岩震脊",
+      "variant": [
+        "earth",
+        5,
+        2
+      ],
+      "maxShots": 3,
+      "maxBatch": 59,
+      "hits": 190.8029070579796,
+      "subTriggers": 3
+    },
+    {
+      "el": "earth",
+      "lv": 6,
+      "aux": "wind",
+      "form": "earth-ridge",
+      "name": "重岩震脊",
+      "variant": [
+        "earth",
+        6,
+        2
+      ],
+      "maxShots": 3,
+      "maxBatch": 65,
+      "hits": 330.35540584730916,
+      "subTriggers": 3
+    },
+    {
+      "el": "earth",
+      "lv": 7,
+      "aux": "wind",
+      "form": "earth-rift",
+      "name": "地裂震环",
+      "variant": [
+        "earth",
+        7,
+        3
+      ],
+      "maxShots": 3,
+      "maxBatch": 60,
+      "hits": 479.78622888121754,
+      "subTriggers": 3
+    }
+  ],
+  "errors": []
+}

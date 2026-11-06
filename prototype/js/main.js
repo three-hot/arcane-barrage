@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createSpellEffects, projectileArt } from './spell-art.js';
 import { shoreScale } from './shore.js';
 import { meadowEnabled, createFireEffects } from './meadow.js';
 import { buildArea, AREA_DEFS } from './scene.js?v=20261028-f22c';
@@ -52,6 +53,7 @@ function disposeObject(root) {
   root.removeFromParent();
   root.traverse(o => {
     if (o.userData.sharedFireball) return;
+    if (o.userData.spellSprite) { o.material.dispose(); return; }
     if (o.geometry && ![geoSphere, geoRing, geoTet].includes(o.geometry)) o.geometry.dispose();
     const materials = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of materials) m?.dispose();
@@ -139,7 +141,7 @@ function offerUpgrade() {
 }
 
 function offerSpecialization() {
-  if (!progression || progression.mainLevel < 3 || progression.specialization || phase !== 'combat') return;
+  if (!progression || progression.mainLevel < 3 || progression.specialization || phase !== 'combat' || sampleSettings.stressCount !== null) return;
   const row = document.getElementById('runChoiceRow'); row.replaceChildren();
   document.getElementById('runChoicesTitle').textContent = '选择元素专精';
   document.querySelector('#runChoices .sub').textContent = '两条路线本局互斥；选择立即获得对应技能，之后可继续强化。';
@@ -171,6 +173,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
 
 const scene = new THREE.Scene();
+const spellEffects = createSpellEffects(scene);
 const meadowFire = meadowEnabled ? createFireEffects(scene) : null;
 scene.background = new THREE.Color(0xdcecf0);
 scene.fog = new THREE.FogExp2(0xdcecf0, 0.010);
@@ -589,26 +592,10 @@ const hostileZones = [];
 const barriers = [];
 let projId = 0;
 
-function makeProjMesh(el) {
-  if (el === 'fire' && meadowFire) return meadowFire.projectile();
-  const cfg = EL[el];
-  let geo, mat;
-  switch (el) {
-    case 'fire': geo = new THREE.IcosahedronGeometry(0.42, 1); break;
-    case 'wind': geo = new THREE.ConeGeometry(0.24, 1.5, 5); break;
-    case 'thunder': geo = new THREE.OctahedronGeometry(0.4, 0); break;
-    case 'water': geo = new THREE.SphereGeometry(0.68, 12, 10); break;
-    case 'wood': geo = new THREE.TetrahedronGeometry(0.3, 0); break;
-    case 'earth': geo = new THREE.DodecahedronGeometry(0.55, 0); break;
-    default: geo = new THREE.SphereGeometry(0.3, 8, 6);
-  }
-  mat = new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.95 });
-  const m = new THREE.Mesh(geo, mat);
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6),
-    new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.22, depthWrite: false }));
-  halo.scale.setScalar((cfg.main.radius || 0.4) * 2.6);
-  m.add(halo);
-  return m;
+function makeProjMesh(el, level = 1) {
+  // Keep the approved meadow fireball through its first strengthening.
+  if (el === 'fire' && level <= 2 && meadowFire) return meadowFire.projectile();
+  return projectileArt(el, level);
 }
 
 function fireProjectile() {
@@ -645,8 +632,7 @@ function launchMainCast(cast) {
     const start = new THREE.Vector3(P.pos.x, 1, P.pos.z).addScaledVector(dir, 0.65);
     if (cfg.parallel) start.add(new THREE.Vector3(dir.z, 0, -dir.x).multiplyScalar((i - (count - 1) / 2) * 0.7));
     if (cfg.separateTargets && candidates.length) dir.copy(candidates[i % candidates.length].pos).sub(start).setY(0).normalize();
-    const mesh = cfg.waveWidth ? new THREE.Mesh(new THREE.BoxGeometry(cfg.waveWidth, 0.75, cfg.waveDepth),
-      new THREE.MeshBasicMaterial({ color: EL[el].color, transparent: true, opacity: 0.7 })) : makeProjMesh(el);
+    const mesh = makeProjMesh(el, cfg.level);
     mesh.position.copy(start);
     if (el === 'wind') mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
     scene.add(mesh);
@@ -660,7 +646,7 @@ function launchMainCast(cast) {
       homing: cfg.homing || 0, homingRange: cfg.homingRange || 20, slow: cfg.slow || 0, slowDur: cfg.slowDur || 0,
       alive: true, wobble: rand(TAU), boomerang: el === 'wind' && Boolean(combatMods().boomerang), travelPhase: 'outbound', returnPierce: cfg.pierce || 0,
       preferredTargetId: cfg.separateTargets ? candidates[i % Math.max(1, candidates.length)]?.id : null,
-      formId: cfg.formId, waveWidth: cfg.waveWidth, waveDepth: cfg.waveDepth, levelPush: cfg.levelPush,
+      formId: cfg.formId, visualLevel: cfg.level, waveWidth: cfg.waveWidth, waveDepth: cfg.waveDepth, levelPush: cfg.levelPush,
       podLeaves: cfg.podLeaves, canopyVine: cfg.canopyVine, nodePulses: cfg.nodePulses,
       nodeBounce: cfg.bounce, nodeFalloff: cfg.bounceFalloff, ridgeWaves: cfg.ridgeWaves, seismicRing: cfg.seismicRing,
       levelSparks: cfg.levelSparks || 0, meteorSplits: cfg.meteorSplits || 0, lastInRain: cast.lastInRain && i === 0
@@ -675,7 +661,10 @@ function launchMainCast(cast) {
       p.life = p.maxLife = p.arc.duration + 0.1;
       fxGroundRing(landing, EL[el].color, Math.max(1.2, p.splash), 0.65);
     }
-    if (admitProjectile(p) && el === 'fire') meadowFire?.cast(start);
+    if (admitProjectile(p)) {
+      if (el === 'fire' && meadowFire) meadowFire.cast(start);
+      else spellEffects.cast(el,start,cfg.level);
+    }
     P.stats.shots++;
   }
 }
@@ -702,6 +691,7 @@ function projectileContains(p, pos, padding = 0) {
 }
 
 function impactArc(p) {
+  spellEffects.hit(p,p.pos);
   if (p.el === 'fire') meadowFire?.hit(p.pos);
   const targets = enemies.filter(e => e.alive && e.hp > 0 && !p.hitIds.has(e.id) &&
     dist2(e.pos.x, e.pos.z, p.pos.x, p.pos.z) < p.radius + (p.splash || 0) + e.radius)
@@ -781,6 +771,7 @@ function nearestEnemy(pos, range, exclude) {
 
 function onHit(p, enemy) {
   if (!enemy?.alive || enemy.hp <= 0) return;
+  if (!p.arc) spellEffects.hit(p,p.pos);
   if (p.el === 'fire') meadowFire?.hit(p.pos);
   const primary = primaryHit(p), hitMods = combatMods();
   if (enemy.wardShield > 0) {
@@ -968,6 +959,7 @@ function applySub(subEl, enemy, p, dmg, secondary = false, context = null) {
     { ownerId: enemy.id, el: subEl, damage: COMBAT_INITIALS.subDetonateDamage * mods.subDetonate,
       radius: COMBAT_INITIALS.subDetonateRadius } : null;
   combatRuntime.subTriggers++;
+  spellEffects.sub(subEl,(subEl === 'water' ? P.pos : enemy.pos).clone().setY(.95),progression?.subLevel);
 
   const lv = progression?.subLevel || 1;
   const skillPower = 1 + (mods.slotSkillPower || 0);
@@ -1072,7 +1064,7 @@ function addZone(pos, el, radius, duration, dps, slow, source = 'sub', options =
   const col = EL[el].color;
   const m = new THREE.Mesh(
     options.shape === 'line' ? new THREE.PlaneGeometry(Math.hypot(options.to.x - options.from.x, options.to.z - options.from.z), options.halfWidth * 2) : options.innerRadius ? new THREE.RingGeometry(options.innerRadius, radius, 32) : new THREE.CircleGeometry(radius, 20),
-    new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false })
+    spellEffects.fieldMaterial(el,col)
   );
   m.rotation.x = -Math.PI / 2;
   if (options.shape === 'line') m.rotation.z = -Math.atan2(options.to.z - options.from.z, options.to.x - options.from.x);
@@ -1162,6 +1154,7 @@ function updateProjectiles(dt) {
       const t = clamp(p.arc.elapsed / p.arc.duration, 0, 1);
       p.pos.lerpVectors(p.arc.start, p.arc.target, t); p.pos.y += Math.sin(t * Math.PI) * p.arc.height;
       p.mesh.position.copy(p.pos); p.mesh.rotation.y += dt * 3; p.mesh.scale.setScalar(p.radius / EL[p.el].main.radius);
+      spellEffects.travel(p, dt, camera);
       if (p.el === 'fire') meadowFire?.trail(p, dt);
       if (t >= 1) impactArc(p);
       continue;
@@ -1182,6 +1175,7 @@ function updateProjectiles(dt) {
 
     const previousPosition = p.pos.clone(); p.previousPosition = previousPosition;
     p.pos.addScaledVector(p.dir, p.speed * dt);
+    spellEffects.travel(p, dt, camera);
     if (p.el === 'fire') meadowFire?.trail(p, dt);
     if (resolveTerrainSwept(previousPosition, p.pos, p.waveDepth ? p.waveDepth / 2 : p.radius, true)) { p.alive = false; continue; }
     p.mesh.position.copy(p.pos);
@@ -3014,7 +3008,7 @@ function clearSubResiduals() {
       if (!Number.isFinite(p.bounce)) p.bounce = currentSpell.bounce || 0;
       if (p.waveWidth && currentSpell.waveWidth) {
         p.waveWidth = currentSpell.waveWidth; p.waveDepth = currentSpell.waveDepth;
-        p.mesh.geometry.dispose(); p.mesh.geometry = new THREE.BoxGeometry(p.waveWidth, 0.75, p.waveDepth);
+        // The wave illustration reads its live width on the next projectile update.
       }
       p.radius = currentSpell.radius; p.evolutionElement = null;
     }
@@ -3312,7 +3306,7 @@ function loop(now) {
   }
   if (phase === 'combat' || phase === 'prologue' || phase === 'menu' || phase === 'over') {
     currentArea?.update(G.time, visualDt); fxUpdate(visualDt); updateFloats(visualDt);
-    meadowFire?.update(visualDt, camera);
+    meadowFire?.update(visualDt, camera); spellEffects.update(visualDt, camera);
   }
   updateCamera(visualDt); syncElementInstances(); flushCrowds(scene,lowQuality); flushFlatMarkers(scene); renderer.render(scene, camera);
   recordSampleFrame(rawFrameMs, performance.now() - workStart, renderer, now);
@@ -3328,7 +3322,7 @@ function buildPickers() {
   }
 }
 function startRun() {
-  meadowFire?.clear();
+  meadowFire?.clear(); spellEffects.clear();
   sampleSettings.stressCount = null;
   combatRuntime = freshCombatRuntime(); mainSalvos.length = 0; pendingFireIgnition = false;
   audio.resetRun();
@@ -3455,9 +3449,9 @@ window.__getRunState = () => ({ phase, progression, area: G.area, pendingLevels,
   wave: G.wave, totalWaves: WAVES.length, resonance, overload, prologueTime, qualityMode, lowQuality, visualParticleCount, enemies: enemies.filter(e => e.alive).length });
 if (new URLSearchParams(location.search).has('debug')) {
   window.__audio = audio;
-  window.__debug = { step, startRun, startWave, addXp, onHit, fireProjectile, spellStats, applySub, dashPlayer,
+  window.__debug = { step, setMain, startRun, startWave, addXp, onHit, fireProjectile, spellStats, applySub, dashPlayer,
     damagePlayer, applyControl, updateCombatPeriods, getCombatRuntime: () => combatRuntime, getMainSalvos: () => mainSalvos, updateMainSalvos,
-    updateEffects: dt => { fxUpdate(dt); updateFloats(dt); },
+    updateEffects: dt => { fxUpdate(dt); updateFloats(dt); meadowFire?.update(dt,camera); spellEffects.update(dt,camera); },
     updateTerrain, resolveTerrainCollision, resolveTerrainSwept, updateEnemies, updateProjectiles,
     killEnemy,
     spawnEnemyBullet, getZones: () => zones, getBarriers: () => barriers, getEnemyBullets: () => enemyBullets,
@@ -3481,7 +3475,13 @@ installSample({renderer,
     playerLoaded:!!charRig.model,playerClips:charRig.kaykit?['Idle','Running_A','Spellcast_Shoot']:['idle','walk','cast'],
     projectiles:projectiles.length,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),
   stress: async count => {
-    setMain('fire');startRun();sampleSettings.stressCount=count;
+    const query=new URLSearchParams(location.search), requested=query.get('practice');
+    const element=ORDER.includes(requested)?requested:'fire';
+    setMain(element);startRun();sampleSettings.stressCount=count;
+    const rank=Number(query.get('rank'));
+    if (element===requested && Number.isInteger(rank) && rank>=1 && rank<=7) {
+      progression.mainLevel=rank; syncProgression();
+    }
     for(const e of enemies)releaseRuntimeEnemy(e);enemies.length=0;G.waveEnemies=[];
     P.iframe=1e6;
     const pending=[];

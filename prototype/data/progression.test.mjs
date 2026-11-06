@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createProgression, rollOffers, applyOffer, advanceArea, defeatFinalBoss,
+import { createProgression, rollOffers, firstSubOffers, advancePlayerLevel, applyOffer, advanceArea, defeatFinalBoss,
   canSwitchSub, switchSub, tickProgression, eligibleCards, deriveSpellStats,
   CARD_POOL, DEFERRED_CARDS, effectiveCombatMods, SPECIALIZATIONS, chooseSpecialization } from '../js/progression.js';
 let passed = 0;
@@ -10,6 +10,18 @@ const take = (state, id) => {
   const isolated = path ? { ...state, specialization: path.id } : state;
   return applyOffer({ ...isolated, offers: eligibleCards(isolated).filter(c => c.id === id) }, id);
 };
+check('early starter and level milestones survive region changes', () => {
+  const base=createProgression('wood');
+  assert.throws(()=>firstSubOffers(base));
+  const two=advancePlayerLevel(base,2), options=firstSubOffers(two);
+  assert.equal(base.mainLevel,1);
+  assert.equal(new Set(options.offers.map(c=>c.element)).size,6);
+  const equipped=switchSub(applyOffer(options,'se_water',options.offerSerial),'water');
+  assert.equal(equipped.subLevel,1); assert.throws(()=>firstSubOffers(equipped));
+  for(const [level,expected] of [[3,2],[4,3],[6,4],[9,5],[12,6],[16,7],[20,7]])
+    assert.equal(advancePlayerLevel(equipped,level).mainLevel,expected);
+  assert.equal(advanceArea(advancePlayerLevel(equipped,16),1).mainLevel,7);
+});
 check('input validation', () => assert.throws(() => createProgression('lightning')));
 check('initial offers are unique, deterministic, immutable and contain unlock', () => {
   const st = createProgression('fire'), before = JSON.stringify(st);

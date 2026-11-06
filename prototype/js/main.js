@@ -9,7 +9,7 @@ import { audio } from './audio.js?v=20261028-f22c';
 import { flushCrowds, crowdOptimized, crowdInstanceCount } from './kaykit.js';
 import { createFlatMarker, flushFlatMarkers } from './flat-markers.js';
 import { sampleSettings, installSample, recordSampleFrame } from './sample-controls.js';
-import { createProgression, rollOffers, applyOffer, advanceArea, defeatFinalBoss,
+import { createProgression, rollOffers, firstSubOffers, advancePlayerLevel, MAIN_LEVEL_MILESTONES, applyOffer, advanceArea, defeatFinalBoss,
   canSwitchSub, switchSub, tickProgression, deriveSpellStats, effectiveCombatMods, SPECIALIZATIONS, chooseSpecialization, CARD_POOL } from './progression.js?v=20261028-f22c';
 
 let progression = null;
@@ -61,7 +61,7 @@ function syncProgression() {
   if (!progression) return;
   P.maxHp = progression.maxHp; P.hp = progression.hp;
   P.maxShield = progression.maxShield; P.shield = progression.shield;
-  P.subEl = G.area >= 2 ? progression.subElement : null;
+  P.subEl = progression.subElement;
   G.subUnlocked = progression.unlockedSubs;
   G.subSwitchCd = progression.switchCooldown;
   updateSlotUI();
@@ -108,9 +108,14 @@ function resumeRun() {
 }
 function offerUpgrade() {
   if (!pendingLevels || !P.alive || G.over) return;
-  captureVitals(); progression = rollOffers(progression);
-  document.getElementById('runChoicesTitle').textContent = '选择一项法术成长';
-  document.querySelector('#runChoices .sub').textContent = '三项随机成长中选一项；确认后立即生效，战斗随后继续。';
+  captureVitals();
+  const starter = !progression.unlockedSubs.length && progression.mainLevel >= 2;
+  progression = starter ? firstSubOffers(progression) : rollOffers(progression);
+  const next = MAIN_LEVEL_MILESTONES[progression.mainLevel];
+  document.getElementById('runChoicesTitle').textContent = starter ? '选择你的第一个辅位' : '选择一项法术成长';
+  document.querySelector('#runChoices .sub').textContent = starter
+    ? `主技能已升到 Lv${progression.mainLevel}。任选一系，立即附加到主技能上。`
+    : `角色 Lv${G.lv} · 主技能 Lv${progression.mainLevel}。${next ? '角色达到 '+next+' 级时主技能再次强化。' : '主技能已满级。'}`;
   const row = document.getElementById('runChoiceRow');
   row.replaceChildren();
   for (const offer of progression.offers) {
@@ -121,6 +126,10 @@ function offerUpgrade() {
     desc.textContent = offer.effects?.some(e => e.stat === 'subPower') ? offer.desc.replace(/残留伤害/g, '辅位效果强度') : offer.desc;
     if (offer.effects?.some(e => e.stat === 'subPower') && ['water', 'thunder'].includes(P.subEl)) {
       desc.textContent += P.subEl === 'water' ? '（当前提升护盾获取量）' : '（当前延长麻痹时间）';
+    }
+    if (starter) {
+      name.textContent = `${EL[offer.element].name} · ${EL[offer.element].sub.name}`;
+      desc.textContent = EL[offer.element].sub.starterHint;
     }
     button.append(name, desc); row.append(button);
   }
@@ -2553,48 +2562,8 @@ function updateEnemies(dt) {
   }
 }
 
-// One instanced mesh keeps loot visible without one draw call per defeated enemy.
-const xpDrops = [];
-const xpDropMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.32, 0),
-  new THREE.MeshStandardMaterial({ color: 0xffd85c, emissive: 0x7c4900, emissiveIntensity: 0.65, roughness: 0.35 }), 256);
-xpDropMesh.count = 0; xpDropMesh.frustumCulled = false; scene.add(xpDropMesh);
-const xpDropTransform = new THREE.Object3D();
-function dropXp(pos, value) {
-  if (!(value > 0)) return;
-  // Merge overflow into the nearest visible drop so no XP is lost under load.
-  if (xpDrops.length >= 256) {
-    let nearest = xpDrops[0], best = Infinity;
-    for (const drop of xpDrops) {
-      const d = dist2(pos.x, pos.z, drop.pos.x, drop.pos.z);
-      if (d < best) { best = d; nearest = drop; }
-    }
-    nearest.value += value; return;
-  }
-  xpDrops.push({ pos: pos.clone().setY(0), value, phase: rand(TAU) });
-}
-function updateXpDrops(dt) {
-  for (let i = xpDrops.length - 1; i >= 0; i--) {
-    const drop = xpDrops[i], distance = dist2(drop.pos.x, drop.pos.z, P.pos.x, P.pos.z);
-    if (distance < 0.85) { xpDrops.splice(i, 1); addXp(drop.value); continue; }
-    if (distance < 3.5) {
-      const travel = Math.min(distance, (4 + (3.5 - distance) * 4) * dt);
-      drop.pos.x += (P.pos.x - drop.pos.x) / distance * travel;
-      drop.pos.z += (P.pos.z - drop.pos.z) / distance * travel;
-    }
-    drop.phase += dt * 3;
-  }
-  xpDropMesh.count = xpDrops.length;
-  xpDrops.forEach((drop, i) => {
-    xpDropTransform.position.set(drop.pos.x, 0.5 + Math.sin(drop.phase) * 0.12, drop.pos.z);
-    xpDropTransform.rotation.set(0, drop.phase, 0);
-    xpDropTransform.scale.setScalar(Math.min(1.6, 1 + Math.log2(Math.max(1, drop.value)) * 0.08));
-    xpDropTransform.updateMatrix(); xpDropMesh.setMatrixAt(i, xpDropTransform.matrix);
-  });
-  xpDropMesh.instanceMatrix.needsUpdate = true;
-}
-function clearXpDrops() { xpDrops.length = 0; xpDropMesh.count = 0; }
-
 function killEnemy(e) {
+  if (!e.alive) return;
   e.alive = false;
   if (e.arrow) { disposeObject(e.arrow); e.arrow = null; }
   if (e.marker) e.marker.visible = false;
@@ -2607,18 +2576,19 @@ function killEnemy(e) {
   P.stats.kills++;
   addCombo();
   shake(0.16);
-  if (phase !== 'prologue') dropXp(e.pos, e.cfg.xp);
+  if (phase === 'combat' && sampleSettings.stressCount === null) addXp(e.cfg.xp);
 }
 
 // ============================================================
 // 波次
 // ============================================================
+const FIRST_LEVEL_XP = 20;
 const G = {
   running: false, over: false, time: 0,
   wave: 0, totalWaves: 3, waveEnemies: [], spawnT: 0,
   combo: 0, comboT: 0, maxCombo: 0,
   shakeAmt: 0, shakeT: 0,
-  xp: 0, lv: 1, xpNext: 30,
+  xp: 0, lv: 1, xpNext: FIRST_LEVEL_XP,
   subUnlocked: [], subSwitchCd: 0, subSwitchMax: 12
 };
 
@@ -2639,6 +2609,8 @@ function addXp(n) {
   while (G.xp >= G.xpNext) {
     G.xp -= G.xpNext;
     G.lv++;
+    progression = advancePlayerLevel(progression, G.lv);
+    updateSlotUI();
     G.xpNext = Math.round(30 * Math.pow(1.24, G.lv - 1));
     pendingLevels++;
   }
@@ -2943,7 +2915,10 @@ function updateSlotUI() {
   if (P.mainEl) {
     document.getElementById('mainIcon').textContent = EL[P.mainEl].icon;
     const path = SPECIALIZATIONS[P.mainEl]?.find(item => item.id === progression?.specialization);
-    document.getElementById('mainName').textContent = `${EL[P.mainEl].main.name} · Lv${progression?.mainLevel || 1}${path ? ' · ' + path.name : ''}`;
+    const level = progression?.mainLevel || 1;
+    const name = applyMainLevel(P.mainEl, level, EL[P.mainEl].main).name;
+    document.getElementById('mainName').textContent = `${name} · Lv${level}`;
+    document.getElementById('slotMain').title = path ? `${name} · ${path.name}` : name;
     document.getElementById('slotMain').style.borderColor = EL[P.mainEl].css;
     document.getElementById('slotMain').style.boxShadow = `0 0 18px ${EL[P.mainEl].css}55`;
   }
@@ -2954,7 +2929,7 @@ function updateSlotUI() {
     document.getElementById('slotSub').style.boxShadow = `0 0 18px ${EL[P.subEl].css}44`;
   } else {
     document.getElementById('subIcon').textContent = '—';
-    document.getElementById('subName').textContent = '空';
+    document.getElementById('subName').textContent = '2级开启';
     document.getElementById('slotSub').style.borderColor = '';
     document.getElementById('slotSub').style.boxShadow = '';
   }
@@ -2966,7 +2941,7 @@ function updateHUD() {
   document.getElementById('spFill').style.transform = `scaleX(${clamp(P.shield / P.maxShield, 0, 1)})`;
   document.getElementById('spText').textContent = `${Math.ceil(P.shield)}/${P.maxShield}`;
   document.getElementById('xpFill').style.transform = `scaleX(${clamp(G.xp / G.xpNext, 0, 1)})`;
-  document.getElementById('lvText').textContent = `Lv${G.lv}`;
+  document.getElementById('lvText').textContent = `Lv${G.lv} · ${Math.floor(G.xp)}/${G.xpNext}`;
   document.getElementById('killText').textContent = `击杀 ${P.stats.kills}`;
   document.getElementById('timeText').textContent = fmt(G.time);
   const def = WAVES[G.wave - 1];
@@ -2974,8 +2949,8 @@ function updateHUD() {
   if (boss) document.getElementById('waveText').textContent = `${boss.cfg.name}${boss.boss === 'final' ? ' · 第' + boss.combatPhase + '阶段' : ''} ${Math.ceil(boss.hp)}/${Math.ceil(boss.maxHp)}`;
   else if (def?.kind === 'normal') document.getElementById('waveText').textContent = `第${G.wave}/${WAVES.length}波 · 增援 ${Math.max(0, Math.ceil(G.waveEnds - G.time))}秒`;
   const switchText = document.getElementById('cdSwitchText');
-  if (switchText) switchText.textContent = G.area < 2 ? '第二区可用' : !G.subUnlocked.length ? '未解锁辅位' : G.subSwitchCd > 0 ? `${Math.ceil(G.subSwitchCd)}秒` : '选择辅位';
-  const switchLocked = G.area < 2 || !G.subUnlocked.length || G.subSwitchCd > 0;
+  if (switchText) switchText.textContent = !G.subUnlocked.length ? '2级开启' : G.subSwitchCd > 0 ? `${Math.ceil(G.subSwitchCd)}秒` : '选择辅位';
+  const switchLocked = !G.subUnlocked.length || G.subSwitchCd > 0;
   document.getElementById('skSwitch').setAttribute('aria-disabled', String(switchLocked));
   document.getElementById('skSwitch').style.opacity = switchLocked ? '0.65' : '1';
   document.getElementById('skSwitch').style.filter = switchLocked ? 'grayscale(1)' : 'none';
@@ -3047,7 +3022,7 @@ function clearSubResiduals() {
   P.shield = 0;
 }
 function trySwitchSub() {
-  if (G.area < 2 || !progression || progression.switchCooldown > 0) return;
+  if (phase !== 'combat' || !progression?.unlockedSubs.length || progression.switchCooldown > 0) return;
   const row = document.getElementById('runSwitchRow'); row.replaceChildren();
   for (const element of ORDER) {
     const check = canSwitchSub(progression, element);
@@ -3067,7 +3042,14 @@ document.addEventListener('click', event => {
   }
   const offer = event.target.closest('[data-offer]');
   if (offer && phase === 'choices') {
-    captureVitals(); progression = applyOffer(progression, offer.dataset.offer, Number(offer.dataset.serial));
+    const chosen = progression.offers.find(card => card.id === offer.dataset.offer);
+    if (!chosen || Number(offer.dataset.serial) !== progression.offerSerial) return;
+    const firstSub = chosen.type === 'sub_element' && !progression.unlockedSubs.length;
+    captureVitals(); progression = applyOffer(progression, chosen.id, Number(offer.dataset.serial));
+    if (firstSub) {
+      progression = switchSub(progression, chosen.element);
+      applyElementColors(P.mainEl, chosen.element);
+    }
     pendingLevels--; syncProgression();
     audio.play('ui.confirm');
     if (pendingLevels) offerUpgrade(); else resumeRun();
@@ -3264,7 +3246,7 @@ function step(dt) {
   P.dashMax = 1.6 * (mods.dashCd ?? 1);
   const oldPos = P.pos.clone();
   updateSpawns(dt); updatePlayer(dt); updateResonance(dt, oldPos); updateMainSalvos(dt); autoFire(dt);
-  updateProjectiles(dt); updateEnemies(dt); updateHostileZones(dt); updateXpDrops(dt);
+  updateProjectiles(dt); updateEnemies(dt); updateHostileZones(dt);
   updateCombatPeriods(dt);
   for (let i = deferredShots.length - 1; i >= 0; i--) {
     const shot = deferredShots[i]; shot.t -= dt;
@@ -3348,7 +3330,6 @@ function buildPickers() {
 function startRun() {
   meadowFire?.clear();
   sampleSettings.stressCount = null;
-  clearXpDrops();
   combatRuntime = freshCombatRuntime(); mainSalvos.length = 0; pendingFireIgnition = false;
   audio.resetRun();
   document.getElementById('prologueOverlay')?.classList.add('hidden');
@@ -3372,7 +3353,7 @@ function startRun() {
   document.getElementById('encounterHint')?.classList.add('hidden');
   Object.assign(G, { running: true, over: false, time: 0, wave: 0, area: 1, totalWaves: WAVES.length,
     waveEnemies: [], spawnT: 0, combo: 0, comboT: 0, waveTimer: undefined,
-    maxCombo: 0, shakeT: 0, shakeAmt: 0, xp: 0, lv: 1, xpNext: 30, subSwitchCd: 0, subUnlocked: [] });
+    maxCombo: 0, shakeT: 0, shakeAmt: 0, xp: 0, lv: 1, xpNext: FIRST_LEVEL_XP, subSwitchCd: 0, subUnlocked: [] });
   Object.assign(P, { maxHp: 100, hp: 100, maxShield: 60, shield: 0, shieldDelay: 0,
     alive: true, subEl: null, facing: 0, bodyYaw: 0, iframe: 0, hurtFlash: 0, deathT: 0,
     dashCd: 0, dashActive: 0, dashAnimT: 0, walkPhase: 0, castPose: 0,
@@ -3478,7 +3459,7 @@ if (new URLSearchParams(location.search).has('debug')) {
     damagePlayer, applyControl, updateCombatPeriods, getCombatRuntime: () => combatRuntime, getMainSalvos: () => mainSalvos, updateMainSalvos,
     updateEffects: dt => { fxUpdate(dt); updateFloats(dt); },
     updateTerrain, resolveTerrainCollision, resolveTerrainSwept, updateEnemies, updateProjectiles,
-    killEnemy, updateXpDrops, getXpDrops: () => xpDrops,
+    killEnemy,
     spawnEnemyBullet, getZones: () => zones, getBarriers: () => barriers, getEnemyBullets: () => enemyBullets,
     getTerrain: () => currentArea, getEnemyDefs: () => ENEMY_DEFS, getWaves: () => WAVES,
     updatePrologue, setResonance: n => { resonance = n; },

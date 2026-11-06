@@ -1,0 +1,90 @@
+{
+  "initial": {
+    "kills": 0,
+    "xp": 0,
+    "lv": 1,
+    "main": 1,
+    "time": 0.2809000000000001,
+    "area": 1,
+    "sub": null,
+    "triggers": 0,
+    "pos": [
+      0,
+      0
+    ],
+    "phase": "combat",
+    "form": "fire-base"
+  },
+  "firstKill": {
+    "kills": 1,
+    "xp": 8,
+    "lv": 1,
+    "main": 1,
+    "time": 2.1300999999999988,
+    "area": 1,
+    "sub": null,
+    "triggers": 0,
+    "pos": [
+      0,
+      0
+    ],
+    "phase": "combat",
+    "form": "fire-base"
+  },
+  "firstLevel": {
+    "kills": 3,
+    "xp": 4,
+    "lv": 2,
+    "main": 2,
+    "time": 4.131899999999997,
+    "area": 1,
+    "sub": null,
+    "triggers": 0,
+    "pos": [
+      0,
+      0
+    ],
+    "phase": "choices",
+    "form": "fire-base"
+  },
+  "equipped": {
+    "kills": 4,
+    "xp": 12,
+    "lv": 2,
+    "main": 2,
+    "time": 4.569399999999998,
+    "area": 1,
+    "sub": "water",
+    "triggers": 1,
+    "pos": [
+      0,
+      0
+    ],
+    "phase": "combat",
+    "form": "fire-base"
+  },
+  "third": {
+    "kills": 4,
+    "xp": 12,
+    "lv": 4,
+    "main": 3,
+    "time": 4.586066666666665,
+    "area": 1,
+    "sub": "water",
+    "triggers": 1,
+    "pos": [
+      0,
+      0
+    ],
+    "phase": "choices",
+    "form": "fire-twin"
+  },
+  "remoteAward": {
+    "before": 0,
+    "after": 12,
+    "again": 12,
+    "value": 12
+  },
+  "laterMilestone": "controlled XP grant after natural first level and auxiliary proc",
+  "errors": []
+}

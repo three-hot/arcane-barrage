@@ -196,12 +196,24 @@ export function chooseSpecialization(state, id) {
   return result;
 }
 
+export const MAIN_LEVEL_MILESTONES = Object.freeze([1, 2, 4, 6, 9, 12, 16]);
+
+export function advancePlayerLevel(state, playerLevel) {
+  const earned = MAIN_LEVEL_MILESTONES.filter(level => level <= playerLevel).length;
+  return { ...state, mainLevel: Math.max(state.mainLevel, earned) };
+}
+
+export function firstSubOffers(state) {
+  if (state.mainLevel < 2 || state.unlockedSubs.length || state.subElement) throw new RangeError('Starter unavailable');
+  return { ...state, offers: eligibleCards(state).filter(card => card.type === 'sub_element'), offerSerial: state.offerSerial + 1 };
+}
+
 export function advanceArea(state, completedArea) {
   if (!Number.isInteger(completedArea) || completedArea < 1 || completedArea > 5) throw new RangeError('Invalid completed area');
   if (!state.completedAreas.includes(completedArea) && completedArea !== state.completedAreas.length + 1) throw new RangeError('Areas must complete in order');
   const next = clone(state);
   if (!next.completedAreas.includes(completedArea)) next.completedAreas.push(completedArea);
-  next.mainLevel = next.finalBossDefeated ? 7 : Math.min(6, 1 + next.completedAreas.length);
+  next.mainLevel = Math.max(next.mainLevel, 1 + next.completedAreas.length);
   next.switchCooldown = 0;
   next.switchLock = 0;
   return next;

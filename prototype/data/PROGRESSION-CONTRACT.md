@@ -4,7 +4,7 @@
 
 ## 真源与覆盖
 
-`AB03-cards.json` 是原文件完整复制；`cards.js` 是相同数据的 ES module 导出。当前 78 张全部启用，暂缓 0 张，逐批证据与运行适配见 `progression-coverage.json`。辅位元素卡按后修订规则转换为解锁、不自动装备、已解锁不重复出现。权重直接使用 weight，不再乘 typeWeight。
+`AB03-cards.json` 是原文件完整复制；`cards.js` 是相同数据的 ES module 导出。当前 78 张全部启用，暂缓 0 张，逐批证据与运行适配见 `progression-coverage.json`。辅位元素卡按后修订规则用于解锁新元素，已解锁不重复出现。角色2级首选从六系任选并立即装备，此后解锁卡不自动换装。权重直接使用 weight，不再乘 typeWeight。
 
 剩余 24 张经过技术负责人逐批真实 Chrome 效果探针后开放；成长层负责条件、抽取、计层与派生状态，战斗层负责实际效果。原卡中的缺参、反向叠层和无限哨兵已在 `progression.js` 的 `CARD_REVISIONS`、派生逻辑与战斗命名初值中显式适配，未覆盖原始 AB03 数据。旧 4000 局卡池比例模拟不代表当前三选一实机分布；平衡和自然整局体验尚待验证。
 
@@ -14,7 +14,9 @@
 - `eligibleCards(state)`：返回当前合法卡，不修改状态。
 - `rollOffers(state,rng=Math.random)`：返回新 state，`.offers` 中最多三张唯一 ID，卡尚未选完时保持原 offers。rng 必须返回 [0,1)。前两次选择保证至少含一个辅位解锁候选。卡池全耗尽时 exhausted=true，无虚构兜底卡。
 - `applyOffer(state,offerId,expectedSerial=state.offerSerial)`：当前合法候选才能选择；清空 offers 并计层。UI 应捕获 offerSerial 并以第三参传回，拒绝延迟旧点击。选卡时应暂停模拟。
-- `advanceArea(state,completedArea)`：1..5，按序且幂等，五区完成主位到 Lv6；重置切辅冷却。必须第五区区域守护者后调用，再接终局 Boss。
+- `advancePlayerLevel(state,level)`：角色2/4/6/9/12/16级保证主技能达到2/3/4/5/6/7级。首次升到角色2级需要20点击杀经验，自动到账。
+- `firstSubOffers(state)`：首次升级展示六种辅位解锁卡，确认后装备并消耗本次选卡机会。
+- `advanceArea(state,completedArea)`：1..5，按序且幂等，区域奖励为最低主位等级，五区完成至少 Lv6；重置切辅冷却。必须第五区区域守护者后调用，再接终局 Boss。
 - `defeatFinalBoss(state)`：五区后主位到 Lv7，幂等。
 - `canSwitchSub(state,element)`：`{ok,reason}`；主位 Lv1 禁止，要求已解锁、非当前元素、冷却结束。
 - `switchSub(state,element)`：首装备设辅 Lv1，后续保留槽等级与技能；12 秒冷却、0.5 秒锁移，clearResidualSerial 递增供战斗清旧辅位残留。支持同系。

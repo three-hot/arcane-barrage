@@ -4,37 +4,37 @@ export const EL = {
     key: 'fire', name: '火', icon: '🔥', color: 0xff5a2b, css: '#ff5a2b',
     main: { name: '爆裂弹', speed: 32, radius: 0.42, damage: 26, cd: 0.42, range: 40,
             pierce: 0, splash: 2.6, splashRatio: 0.62 },
-    sub:  { name: '灼烧', duration: 3.2, dps: 11, maxStacks: 5 }
+    sub:  { name: '灼烧', starterHint: '命中后点燃敌人，持续造成伤害。', duration: 3.2, dps: 11, maxStacks: 5 }
   },
   wind: {
     key: 'wind', name: '风', icon: '🌪️', color: 0x4fe3a1, css: '#4fe3a1',
     main: { name: '穿甲弹', speed: 58, radius: 0.3, damage: 18, cd: 0.30, range: 55,
             pierce: 4, splash: 0, splashRatio: 0 },
-    sub:  { name: '分裂', count: 3, ratio: 0.42, speed: 26, radius: 0.22, life: 0.7 }
+    sub:  { name: '分裂', starterHint: '命中后分裂出小型风弹。', count: 3, ratio: 0.42, speed: 26, radius: 0.22, life: 0.7 }
   },
   thunder: {
     key: 'thunder', name: '雷', icon: '⚡', color: 0xb46cff, css: '#b46cff',
     main: { name: '连锁弹', speed: 24, radius: 0.38, damage: 20, cd: 0.55, range: 38,
             pierce: 0, splash: 0, splashRatio: 0, bounce: 3, bounceRange: 9 },
-    sub:  { name: '麻痹', duration: 1.1 }
+    sub:  { name: '麻痹', starterHint: '命中后麻痹敌人，短暂打断行动。', duration: 1.1 }
   },
   water: {
     key: 'water', name: '水', icon: '🌊', color: 0x3aa0ff, css: '#3aa0ff',
     main: { name: '重弹', speed: 26, radius: 0.72, damage: 22, cd: 0.60, range: 34,
             pierce: 1, splash: 1.9, splashRatio: 0.5, slow: 0.45, slowDur: 1.6 },
-    sub:  { name: '护盾', gain: 4, max: 60 }
+    sub:  { name: '护盾', starterHint: '命中时为自己积攒护盾。', gain: 4, max: 60 }
   },
   wood: {
     key: 'wood', name: '木', icon: '🌿', color: 0x7ad14a, css: '#7ad14a',
     main: { name: '追踪弹', speed: 28, radius: 0.26, damage: 11, cd: 0.22, range: 42,
             pierce: 0, splash: 0, splashRatio: 0, homing: 5.2, homingRange: 22, multi: 2 },
-    sub:  { name: '藤蔓', radius: 2.4, duration: 2.6, dps: 7, slow: 0.6 }
+    sub:  { name: '藤蔓', starterHint: '在命中处生成藤蔓，减速并持续伤害敌人。', radius: 2.4, duration: 2.6, dps: 7, slow: 0.6 }
   },
   earth: {
     key: 'earth', name: '土', icon: '🪨', color: 0xc9a227, css: '#c9a227',
     main: { name: '岩锤弹', speed: 22, radius: 0.6, damage: 30, cd: 0.78, range: 30,
             pierce: 0, splash: 2.2, splashRatio: 0.55, slow: 0.3, slowDur: 1.2 },
-    sub:  { name: '地刺', radius: 2.0, duration: 2.0, dps: 9 }
+    sub:  { name: '地刺', starterHint: '在命中处生成地刺，持续造成范围伤害。', radius: 2.0, duration: 2.0, dps: 9 }
   }
 };
 

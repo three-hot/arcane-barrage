@@ -1,0 +1,119 @@
+{
+  "idle": {
+    "swings": 0,
+    "comboHits": 0,
+    "earned": 0,
+    "empowered": 0,
+    "casts": 0,
+    "retreats": 0,
+    "interrupts": 0,
+    "marks": 0,
+    "strikes": 0,
+    "branch": null,
+    "bossHp": null,
+    "time": 0.9008000000000006,
+    "hp": 90,
+    "phase": "combat",
+    "sub": null,
+    "knight": true,
+    "kills": 0,
+    "pos": [
+      0,
+      0
+    ]
+  },
+  "backstep": {
+    "swings": 5,
+    "comboHits": 1,
+    "earned": 1,
+    "empowered": 0,
+    "casts": 0,
+    "retreats": 1,
+    "interrupts": 0,
+    "marks": 1,
+    "strikes": 0,
+    "branch": null,
+    "bossHp": null,
+    "time": 2.1187999999999976,
+    "hp": 75,
+    "phase": "combat",
+    "sub": null,
+    "knight": true,
+    "kills": 1,
+    "pos": [
+      -4.662872099074292,
+      -2.855185695482416e-16
+    ]
+  },
+  "paused": {
+    "swings": 5,
+    "comboHits": 1,
+    "earned": 1,
+    "empowered": 1,
+    "casts": 1,
+    "retreats": 1,
+    "interrupts": 0,
+    "marks": 0,
+    "strikes": 0,
+    "branch": null,
+    "bossHp": null,
+    "time": 2.2354999999999974,
+    "hp": 75,
+    "phase": "pause",
+    "sub": null,
+    "knight": true,
+    "kills": 1,
+    "pos": [
+      -4.996192863003807,
+      -3.059285798800231e-16
+    ]
+  },
+  "end": {
+    "swings": 410,
+    "comboHits": 9,
+    "earned": 9,
+    "empowered": 8,
+    "casts": 132,
+    "retreats": 25,
+    "interrupts": 6,
+    "marks": 0,
+    "strikes": 1,
+    "branch": "pursuit",
+    "bossHp": -43.34439999999974,
+    "time": 138.4114333333413,
+    "hp": 85,
+    "phase": "over",
+    "sub": "fire",
+    "knight": true,
+    "kills": 43,
+    "pos": [
+      5.024493228391688,
+      -8.708590074241602
+    ]
+  },
+  "title": "灰烬卫士已败",
+  "restart": {
+    "swings": 0,
+    "comboHits": 0,
+    "earned": 0,
+    "empowered": 0,
+    "casts": 0,
+    "retreats": 0,
+    "interrupts": 0,
+    "marks": 0,
+    "strikes": 0,
+    "branch": null,
+    "bossHp": null,
+    "time": 0.033399999999994184,
+    "hp": 100,
+    "phase": "combat",
+    "sub": null,
+    "knight": true,
+    "kills": 0,
+    "pos": [
+      0,
+      0
+    ]
+  },
+  "errors": []
+}

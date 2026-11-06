@@ -1,0 +1,9 @@
+.duelist #reticle,.duelist #resonanceText,.duelist #skSwitch{display:none}
+.duelist #duelBar{position:absolute;left:20px;bottom:86px;display:flex;align-items:center;gap:13px;padding:7px 11px;background:var(--panel);border:1px solid #b29a69a8;border-radius:3px}
+#duelBar b{font:600 14px var(--serif);color:#fff2ce}#duelBar [data-marks]{color:#ffd98a;letter-spacing:2px}#duelBar [data-next]{color:#e2dbbd;font:11px system-ui}
+#duelMessage{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);text-align:center;color:#fff3ce;background:#172f2de8;border:1px solid #c9b17e9e;padding:7px 15px;white-space:nowrap;border-radius:3px;font:600 14px var(--serif)}
+#duelMessage:empty{display:none}
+.duelist .pick:focus-visible,.duelist button:focus-visible,.duelist a:focus-visible{outline:3px solid #de9437;outline-offset:3px}
+.duelist #duelBegin{color:#fff5de;padding:13px 27px;font-size:17px}
+.duelist #prologueOverlay>div{gap:11px}.duelist #prologueOverlay>div>p{font-size:14px;line-height:1.6}
+@media(max-width:720px){.duelist #duelBar{left:8px;bottom:64px}.duelist #duelMessage{bottom:23%;font-size:11px}}

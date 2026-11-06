@@ -6,13 +6,13 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dest = path.join(root, 'prototype/assets/kaykit');
 const packs = [
- ['adventurers','KayKit-Character-Pack-Adventures-1.0','672074b73ba276876a19e8816ecdc5241817ab47','kaykit_character_pack_adventures','Mage.glb','mage_texture.png'],
+ ['adventurers','KayKit-Character-Pack-Adventures-1.0','672074b73ba276876a19e8816ecdc5241817ab47','kaykit_character_pack_adventures','Mage.glb','mage_texture.png','Knight.glb'],
  ['skeletons','KayKit-Character-Pack-Skeletons-1.0','15b62b9bad122f72926c10fb14d622c73819fa54','kaykit_character_pack_skeletons','Skeleton_Warrior.glb','skeleton_texture.png']
 ];
 const files = [];
-for (const [name,repo,commit,addon,model,texture] of packs) {
+for (const [name,repo,commit,addon,...assets] of packs) {
  await mkdir(path.join(dest,name),{recursive:true});
- for (const [source,filename] of [['LICENSE.txt','LICENSE.txt'], ...[model,texture].map(f=>[`addons/${addon}/Characters/gltf/${f}`,f])]) {
+ for (const [source,filename] of [['LICENSE.txt','LICENSE.txt'], ...assets.map(f=>[`addons/${addon}/Characters/gltf/${f}`,f])]) {
   const url=`https://raw.githubusercontent.com/KayKit-Game-Assets/${repo}/${commit}/${source}`;
   const response=await fetch(url,{signal:AbortSignal.timeout(60000)});
   if (!response.ok) throw Error(`${response.status} ${url}`);

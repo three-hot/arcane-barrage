@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {duelMode,createDuel} from './duelist.js';
+let duel=null;
 import { createSpellEffects, projectileArt } from './spell-art.js';
 import { shoreScale } from './shore.js';
 import { meadowEnabled, createFireEffects } from './meadow.js';
@@ -95,6 +97,7 @@ function hideRunPanels() {
 }
 function pauseRun(next = 'pause') {
   if (G.over || !P.alive || phase === 'menu') return;
+  duel?.release();
   if (phase === 'prologue' || phase === 'combat') pausedPhase = phase;
   phase = next; G.running = false;
   audio.cancelCombat(); audio.setPaused(next !== 'choices');
@@ -110,6 +113,15 @@ function resumeRun() {
 }
 function offerUpgrade() {
   if (!pendingLevels || !P.alive || G.over) return;
+  if (duel && progression.subElement) {
+    if (!duel.branch && G.lv>=3) {
+      document.getElementById('runChoicesTitle').textContent='选择游击剑术';
+      document.querySelector('#runChoices .sub').textContent='方向键选择，回车确认。本局沿用所选招式。';
+      document.getElementById('runChoiceRow').innerHTML='<button class="pick" data-blade="return"><b>回火</b><p>后撤斩后 1.4 秒内按 X，火球额外增强。</p></button><button class="pick" data-blade="pursuit"><b>追斩</b><p>后撤斩后 1.4 秒内按 Z，向敌人突进接剑。</p></button>';
+      pauseRun('choices');return;
+    }
+    P.hp=Math.min(P.maxHp,P.hp+8*pendingLevels);captureVitals();pendingLevels=0;return;
+  }
   captureVitals();
   const starter = !progression.unlockedSubs.length && progression.mainLevel >= 2;
   progression = starter ? firstSubOffers(progression) : rollOffers(progression);
@@ -463,7 +475,8 @@ function updatePlayer(dt) {
   ray.setFromCamera(input.mouse, camera);
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.95);
   const hit = new THREE.Vector3();
-  if (ray.ray.intersectPlane(plane, hit)) {
+  if (duel) duel.aim(move);
+  else if (ray.ray.intersectPlane(plane, hit)) {
     input.worldMouse.copy(hit);
     const dx = hit.x - P.pos.x, dz = hit.z - P.pos.z;
     if (dx * dx + dz * dz > 0.04) P.facing = Math.atan2(dx, dz);
@@ -501,7 +514,7 @@ function updatePlayer(dt) {
   // ---- 3D 骨骼动画 ----
   resolveTerrainSwept(previousPosition, P.pos, 0.55);
   const visualSpeed = dt > 0 ? Math.hypot(P.pos.x - previousPosition.x, P.pos.z - previousPosition.z) / dt : 0;
-  const visualYaw = visualSpeed > 0.08 ? Math.atan2(P.pos.x - previousPosition.x, P.pos.z - previousPosition.z) : P.facing;
+  const visualYaw = !duel && visualSpeed > 0.08 ? Math.atan2(P.pos.x - previousPosition.x, P.pos.z - previousPosition.z) : P.facing;
   const visualTurn = ((visualYaw - P.bodyYaw + Math.PI) % TAU + TAU) % TAU - Math.PI;
   P.bodyYaw += visualTurn * Math.min(1, dt * 16);
   playerRoot.position.copy(P.pos);
@@ -544,7 +557,7 @@ function updatePlayer(dt) {
 function damagePlayer(amount, source = {}) {
   if (sampleSettings.stressCount !== null) return 0;
   if (phase === 'prologue') return 0;
-  if (P.dashActive > 0 && !dodgeRewarded) { resonance = Math.min(360, resonance + 8 * (1 + (progression?.mods.resonanceGain || 0))); dodgeRewarded = true; }
+  if (P.dashActive > 0 && !dodgeRewarded) { duel?.gain(); resonance = Math.min(360, resonance + 8 * (1 + (progression?.mods.resonanceGain || 0))); dodgeRewarded = true; }
   if (P.iframe > 0 || !P.alive) return 0;
   let rem = amount;
   if (P.shield > 0) {
@@ -570,9 +583,9 @@ function damagePlayer(amount, source = {}) {
   return rem;
 }
 
-function dashPlayer() {
+function dashPlayer(direction = null) {
   if (P.dashCd > 0 || !P.alive || progression?.switchLock > 0) return;
-  const dir = input.moveVec.lengthSq() > 0.01 ? input.moveVec.clone() : input.aimDir.clone();
+  const dir = direction || (input.moveVec.lengthSq() > 0.01 ? input.moveVec.clone() : input.aimDir.clone());
   P.dashDir.copy(dir).normalize();
   P.dashActive = 0.18;
   dodgeRewarded = false;
@@ -598,10 +611,12 @@ function makeProjMesh(el, level = 1) {
   return projectileArt(el, level);
 }
 
-function fireProjectile() {
+function fireProjectile(empowered = false, retreatCast = false) {
   if (!P.mainEl) return;
   audio.play('spell.fire', { element: P.mainEl });
   const cfg = spellStats(), shotId = ++combatRuntime.shotId;
+  if(empowered){cfg.damage*=2.1;cfg.splash=Math.max(3,cfg.splash)*1.6;cfg.radius*=1.35;fxGroundRing(P.pos,0xffd783,1.65,.35);}
+  if(retreatCast) cfg.damage*=1.35;
   const burst = combatRuntime.pendingBurst && Boolean(combatMods().burstEveryN);
   if (burst) combatRuntime.pendingBurst = false;
   const count = cfg.burstCount || 1;
@@ -2165,6 +2180,7 @@ const ENEMY_TYPES = Object.fromEntries(['charger','orbiter','barrage','summoner'
 
 let enemyId = 0;
 function dealEnemyDamage(e, amount, options = {}) {
+  if(duel && amount>0)duel.interrupt(e);
   const absorbed = Math.min(e.shield || 0, amount);
   e.shield = Math.max(0, (e.shield || 0) - absorbed);
   e.hp -= amount - absorbed;
@@ -2497,7 +2513,8 @@ function updateEnemies(dt) {
     const canMove = e.paralyzeT <= 0;
     const spd = e.speed * (canMove ? 1 : 0) * e.slowMul;
 
-    updateEnemyAI(e, dt, dxp, dzp, distP, canMove, spd);
+    if(duel && e.variant==='en_warden')duel.caster(e,dt,dxp,dzp,distP,canMove,spd);
+    else updateEnemyAI(e, dt, dxp, dzp, distP, canMove, spd);
     const intendedX = e.pos.x - oldX, intendedZ = e.pos.z - oldZ;
     const hitCover = resolveTerrainCollision(e.pos, e.radius);
     // Walk tangentially around cover instead of indefinitely pushing against it.
@@ -2835,8 +2852,8 @@ function checkWaveClear(dt) {
 
 function win() {
   if (G.over) return;
-  captureVitals(); progression = advanceArea(progression, 5);
-  progression = defeatFinalBoss(progression); syncProgression();
+  if(!duel){captureVitals(); progression = advanceArea(progression, 5);
+    progression = defeatFinalBoss(progression); syncProgression();}
   phase = 'over'; G.over = true; G.running = false;
   showOver(true);
   audio.play('run.victory');
@@ -2851,7 +2868,8 @@ function lose() {
 
 function showOver(win_) {
   document.getElementById('over').classList.remove('hidden');
-  document.getElementById('overTitle').textContent = win_ ? '元素重燃 · 通关' : '被击败';
+  document.getElementById('overTitle').textContent = win_ ? (duel?'灰烬卫士已败':'元素重燃 · 通关') : (duel?.result()==='timeout'?'试炼时间已到':'被击败');
+  if(duel)document.getElementById('btnRestart').focus();
   document.getElementById('overStats').innerHTML = `
     <div>存活 <b>${Math.floor(P.stats.time)}s</b></div>
     <div>击杀 <b>${P.stats.kills}</b></div>
@@ -2942,6 +2960,7 @@ function updateHUD() {
   const boss = enemies.find(e => e.alive && e.boss);
   if (boss) document.getElementById('waveText').textContent = `${boss.cfg.name}${boss.boss === 'final' ? ' · 第' + boss.combatPhase + '阶段' : ''} ${Math.ceil(boss.hp)}/${Math.ceil(boss.maxHp)}`;
   else if (def?.kind === 'normal') document.getElementById('waveText').textContent = `第${G.wave}/${WAVES.length}波 · 增援 ${Math.max(0, Math.ceil(G.waveEnds - G.time))}秒`;
+  duel?.hud();
   const switchText = document.getElementById('cdSwitchText');
   if (switchText) switchText.textContent = !G.subUnlocked.length ? '2级开启' : G.subSwitchCd > 0 ? `${Math.ceil(G.subSwitchCd)}秒` : '选择辅位';
   const switchLocked = !G.subUnlocked.length || G.subSwitchCd > 0;
@@ -2961,11 +2980,18 @@ function fmt(s) {
 // 输入
 // ============================================================
 addEventListener('keydown', e => {
-  if (['Space', 'Enter'].includes(e.code) && e.target.closest?.('button,input,select,textarea')) return;
-  if (phase === 'combat' || phase === 'prologue') keys[e.code] = true;
-  if (e.code === 'Space' && (phase === 'combat' || phase === 'prologue')) { e.preventDefault(); if (G.running) dashPlayer(); }
+  if(duel && phase!=='combat' && e.code.startsWith('Arrow')){
+    const panel=[...document.querySelectorAll('.screen:not(.hidden),#prologueOverlay:not(.hidden)')].find(el=>el.getClientRects().length);
+    const choices=panel?[...panel.querySelectorAll('button:not(:disabled),a[href]')].filter(el=>el.getClientRects().length):[];
+    if(choices.length){e.preventDefault();const i=choices.indexOf(document.activeElement),back=['ArrowLeft','ArrowUp'].includes(e.code);choices[(i+(back?-1:1)+choices.length)%choices.length].focus();}
+    return;
+  }
+  if (['Space', 'Enter'].includes(e.code) && e.target.closest?.('button,input,select,textarea') && !(duel&&phase==='combat')) return;
+  if (phase === 'combat' || phase === 'prologue') {keys[e.code] = true;if(duel && e.code.startsWith('Arrow'))e.preventDefault();}
+  if (duel && phase==='combat' && !e.repeat) duel.queue(e.code);
+  if (e.code === 'Space' && (phase === 'combat' || phase === 'prologue')) { e.preventDefault(); if (G.running && !e.repeat){if(duel)duel.retreat(input.moveVec);else dashPlayer();} }
   if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) { e.preventDefault(); if (phase === 'combat' || phase === 'prologue') pauseRun(); else if (phase === 'pause' || phase === 'switch') resumeRun(); }
-  if (e.code === 'KeyQ' && !e.repeat) { e.preventDefault(); if (G.running) trySwitchSub(); }
+  if (e.code === 'KeyQ' && !e.repeat && !duel) { e.preventDefault(); if (G.running) trySwitchSub(); }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { audio.cancelCombat(); for (const k in keys) keys[k] = false; if (phase === 'combat' || phase === 'prologue') pauseRun(); });
@@ -3028,6 +3054,10 @@ function trySwitchSub() {
   pauseRun('switch');
 }
 document.addEventListener('click', event => {
+  const branch=event.target.closest('[data-blade]');
+  if(duel && phase==='choices' && branch && !duel.branch){
+    duel.setBranch(branch.dataset.blade);pendingLevels--;resumeRun();return;
+  }
   const specialization = event.target.closest('[data-specialization]');
   if (specialization && phase === 'choices') {
     captureVitals(); progression = chooseSpecialization(progression, specialization.dataset.specialization);
@@ -3239,7 +3269,9 @@ function step(dt) {
   P.speed = 8.4 * (1 + (mods.moveSpeed || 0)) * (overload > 0 && P.mainEl === 'wind' ? 1.6 : 1) * (1 - (P.terrainSlow || 0)) * (P.hinderT > 0 ? 0.6 : 1);
   P.dashMax = 1.6 * (mods.dashCd ?? 1);
   const oldPos = P.pos.clone();
-  updateSpawns(dt); updatePlayer(dt); updateResonance(dt, oldPos); updateMainSalvos(dt); autoFire(dt);
+  if(!duel)updateSpawns(dt);
+  updatePlayer(dt); if(!duel)updateResonance(dt, oldPos); updateMainSalvos(dt);
+  if(duel)duel.fight(dt,keys);else autoFire(dt);
   updateProjectiles(dt); updateEnemies(dt); updateHostileZones(dt);
   updateCombatPeriods(dt);
   for (let i = deferredShots.length - 1; i >= 0; i--) {
@@ -3252,10 +3284,12 @@ function step(dt) {
   captureVitals(); progression = tickProgression(progression, dt);
   G.subSwitchCd = progression.switchCooldown;
   if (!P.alive) lose();
-  else if (progression.mainLevel >= 3 && !progression.specialization) offerSpecialization();
+  else if(duel?.result()==='win')win();
+  else if(duel?.result()==='timeout')lose();
+  else if (!duel && progression.mainLevel >= 3 && !progression.specialization) offerSpecialization();
   else if (pendingLevels) offerUpgrade();
-  else if (sampleSettings.stressCount === null) checkWaveClear(dt);
-  if (phase === 'combat' && progression.mainLevel >= 3 && !progression.specialization) offerSpecialization();
+  else if (!duel && sampleSettings.stressCount === null) checkWaveClear(dt);
+  if (!duel && phase === 'combat' && progression.mainLevel >= 3 && !progression.specialization) offerSpecialization();
   if (G.comboT > 0) {
     G.comboT -= dt;
     if (G.comboT <= 0) { G.combo = 0; document.getElementById('combo').classList.remove('on'); }
@@ -3357,9 +3391,10 @@ function startRun() {
   camera.position.set(0, 14, 12.5); playerRoot.position.copy(P.pos); playerRoot.rotation.y = 0;
   resetCharacter(charRig);
   animateCharacter(charRig, 0, { time: 0, moving: false, casting: 0, hurt: 0, dash: 0, dead: 0 });
-  syncProgression(); startWave(1); updateHUD();
+  syncProgression(); if(duel){ensureArea(1);duel.reset();}else startWave(1); updateHUD();
 }
 document.getElementById('btnRestart').onclick = () => {
+  if(duel){startRun();return;}
   phase = 'menu'; hideRunPanels();
   document.getElementById('over').classList.add('hidden');
   document.getElementById('pickMain').classList.remove('hidden');
@@ -3436,9 +3471,41 @@ function setupPrologue() {
   meter.style.cssText = 'position:fixed;left:22px;top:175px;z-index:5;color:#49365b;background:#ffffffe0;padding:7px 12px;border-radius:10px;pointer-events:none;font-size:13px';
   meter.textContent = '共鸣 0/360 · 走位积蓄'; document.getElementById('hud').append(meter);
 }
+if(duelMode){
+  document.body.classList.add('duelist');
+  duel=createDuel({scene,player:P,enemies,time:()=>G.time,level:()=>progression?.mainLevel||1,
+    switchLock:()=>progression?.switchLock>0,spawn:spawnEnemy,marker:enemyMarker,bolt:e=>fireAtPlayer(e,{speed:9,damage:e.damage}),
+    dodge:dashPlayer,cast:(charged,after)=>{castCharacter(charRig);fireProjectile(charged,after);},
+    lunge:()=>{const old=P.pos.clone();P.pos.addScaledVector(input.aimDir,2.6);resolveTerrainSwept(old,P.pos,.55);constrainArena(P.pos,1.6);},
+    hit:(e,raw)=>{
+      const dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z, length=Math.hypot(dx,dz)||1;
+      const guarded=e.variant==='en_mirror' && (Math.sin(e.mesh.rotation.y)*dx+Math.cos(e.mesh.rotation.y)*dz)/length>.52;
+      const amount=raw*(guarded ? .55 : 1);dealEnemyDamage(e,amount,{origin:'sword'});P.stats.damage+=amount;P.stats.hits++;
+      e.hitFlash=.16;floatDamage(e.pos,Math.round(amount),guarded?'earth':'fire',false);
+      fxBurst(e.pos.clone().setY(.9),guarded?0x9accd2:0xffcf81,4,4,.1,.18);
+      return amount;
+    },animate:type=>{
+      const action=charRig.swordActions?.[type];
+      if(!action)return;
+      for(const a of charRig.swordActions)if(a!==action)a.stop();
+      action.reset().setEffectiveWeight(1.0).setDuration(type===1 ? .38 : .29).play();
+    }});
+  document.querySelector('.expedition-title strong').textContent='游击魔剑士';
+  document.querySelector('.control-hint').innerHTML='<span><kbd>↑↓←→</kbd> 移动</span><span><kbd>Z</kbd> 连斩</span><span><kbd>X</kbd> 火球</span><span><kbd>空格</kbd> 闪避 / 后撤斩</span>';
+}
 buildPickers();
 ensureArea(1);
 setupPrologue();
+if(duel) {
+  const root=document.getElementById('prologueOverlay');
+  document.getElementById('pickMain').classList.add('hidden');
+  root.classList.remove('hidden');
+  root.innerHTML='<div><h1 id="prologueTitle">游击魔剑士</h1><p id="prologueHint">倒计时剩 48 秒时灰烬卫士现身。时间耗尽前击败它。</p><p>方向键移动 · 按住 Z 连斩 · X 火球 · 空格闪避</p><p>两次剑击命中攒一枚剑印，最多两枚。下一发火球自动消耗一枚。</p><button class="action-button primary" id="duelBegin" disabled>准备武器…</button></div>';
+  const button=document.getElementById('duelBegin');
+  charRig.ready.then(ok=>{if(!ok){button.textContent='角色加载失败，请刷新';return;}button.disabled=false;button.textContent='开始试炼　↵';button.focus();});
+  button.onclick=()=>{button.blur();audio.unlock();setMain('fire');startRun();};
+}
+
 setupQualityControl();
 syncAudioControls();
 camera.lookAt(0, 1.2, 0); requestAnimationFrame(loop);
@@ -3448,6 +3515,7 @@ window.__enemies = enemies; window.__projectiles = projectiles;
 window.__getRunState = () => ({ phase, progression, area: G.area, pendingLevels,
   wave: G.wave, totalWaves: WAVES.length, resonance, overload, prologueTime, qualityMode, lowQuality, visualParticleCount, enemies: enemies.filter(e => e.alive).length });
 if (new URLSearchParams(location.search).has('debug')) {
+  if(duel)window.__duel=()=>duel.snapshot();
   window.__audio = audio;
   window.__debug = { step, setMain, startRun, startWave, addXp, onHit, fireProjectile, spellStats, applySub, dashPlayer,
     damagePlayer, applyControl, updateCombatPeriods, getCombatRuntime: () => combatRuntime, getMainSalvos: () => mainSalvos, updateMainSalvos,

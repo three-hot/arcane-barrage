@@ -1,6 +1,7 @@
 ﻿param(
     [switch]$NoBrowser,
     [switch]$KayKit,
+    [switch]$Duelist,
     [ValidateRange(0, 86400)][int]$RunForSeconds = 0
 )
 $ErrorActionPreference = 'Stop'
@@ -66,7 +67,8 @@ server.listen(port,'127.0.0.1');
     }
     $status = Get-Content -Raw -Encoding UTF8 -LiteralPath $readyFile | ConvertFrom-Json
     if ($status.error) { throw ('本地服务器错误：' + $status.error) }
-    if ($KayKit) { $status.url += '?kaykit=1&meadow=1' }
+    if ($Duelist) { $status.url += '?duelist=1' }
+    elseif ($KayKit) { $status.url += '?kaykit=1&meadow=1' }
     $response = Invoke-WebRequest -UseBasicParsing -Uri $status.url -TimeoutSec 5
     if ($response.StatusCode -ne 200) { throw '游戏页面响应异常。' }
     Write-Host ('游戏已启动：' + $status.url) -ForegroundColor Green

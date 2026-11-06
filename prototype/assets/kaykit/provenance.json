@@ -50,6 +50,14 @@
       "bytes": 17037,
       "sha256": "15741a25c53e04fa9bf3beac3bc0de442359404b1ff9be863b892cb551ad3657",
       "costUSD": 0
+    },
+    {
+      "file": "prototype/assets/kaykit/adventurers/Knight.glb",
+      "url": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb",
+      "commit": "672074b73ba276876a19e8816ecdc5241817ab47",
+      "bytes": 3659532,
+      "sha256": "60428e3abc09ba83e595d256e3af8c5c976b46cdae599f0802fc82b4a3445168",
+      "costUSD": 0
     }
   ]
 }

@@ -3,7 +3,7 @@ import { shoreScale } from './shore.js';
 import { GLTFLoader } from '../style-lab/jsm/loaders/GLTFLoader.js';
 
 const params = new URLSearchParams(location.search);
-export const meadowEnabled = params.has('kaykit') && params.has('meadow');
+export const meadowEnabled = params.has('duelist') || (params.has('kaykit') && params.has('meadow'));
 export let meadowGroundTexture;
 const forest = new Map();
 const textures = {};

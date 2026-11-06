@@ -1,0 +1,9 @@
+{
+  "singleCastPerPress": true,
+  "returnBranch": true,
+  "perfectMarks": 1,
+  "timeout": true,
+  "defeat": true,
+  "legacyAutoAttack": true,
+  "errors": []
+}

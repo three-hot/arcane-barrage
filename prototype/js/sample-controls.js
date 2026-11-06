@@ -1,6 +1,7 @@
 import { kaykitEnabled, kaykitStats, preloadKaykit } from './kaykit.js';
 import { meadowEnabled } from './meadow.js';
-export const sampleSettings={enabled:kaykitEnabled||new URLSearchParams(location.search).has('sample'),stressCount:null,collect:null};
+const query=new URLSearchParams(location.search);
+export const sampleSettings={enabled:!query.has('duelist')&&(kaykitEnabled||query.has('sample')),stressCount:null,collect:null};
 let api, panel, readings=[], lastHud=0;
 const percentile=(a,p)=>a[Math.min(a.length-1,Math.floor(a.length*p))]||0;
 export function recordSampleFrame(ms,workMs,renderer,now) {

@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,'..'), out=path.join(root,'evidence/kaykit-sam
  const page=await context.newPage(), errors=[], warnings=[],httpErrors=[];
  page.on('response',r=>{if(r.status()>=400)httpErrors.push({url:r.url(),status:r.status()});});
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());if(m.type()==='warning')warnings.push(m.text());});
- await page.goto('http://127.0.0.1:8850/index.html?kaykit=1&debug=1'+(process.argv.includes('--delivery')?'&crowd=30':''));
+ await page.goto((process.env.GAME_ORIGIN||'http://127.0.0.1:8850')+'/index.html?kaykit=1&debug=1'+(process.argv.includes('--delivery')?'&crowd=30':''));
  await page.waitForFunction(()=>window.__sample&&window.__charRig?.model,{timeout:60000});
  await page.waitForTimeout(1500);
  const initial=await page.evaluate(()=>({state:__sample.snapshot(),castTracks:__charRig.castAction?.getClip().tracks.map(t=>t.name),nodes:__charRig.animationRoot?.children.map(x=>x.name)}));
@@ -24,14 +24,16 @@ const root=path.resolve(__dirname,'..'), out=path.join(root,'evidence/kaykit-sam
  await page.click('#btnPause');const paused=await page.evaluate(()=>__getRunState().phase);
  await page.click('#runResume');
  await page.screenshot({path:path.join(out,'crowd-30.png')});
- const state=await page.evaluate(()=>({snapshot:__sample.snapshot(),rigs:__enemies.filter(e=>e.alive).slice(0,2).map(e=>({ready:!!e.mesh.userData.kaykitRig?.model,boneUUID:e.mesh.userData.kaykitRig?.animationRoot?.getObjectByProperty('isBone',true)?.uuid}))}));
+ const state=await page.evaluate(()=>({snapshot:__sample.snapshot(),rigs:__enemies.filter(e=>e.alive).slice(0,2).map(e=>{const r=e.mesh.userData.kaykitRig;return {ready:!!r?.model,vat:!!r?.vat,renderIndex:r?.renderIndex,runClock:r?.runClock,boneUUID:r?.animationRoot?.getObjectByProperty('isBone',true)?.uuid};})}));
  const beforeReset=await page.evaluate(()=>({geo:__renderer.info.memory.geometries,textures:__renderer.info.memory.textures}));
  for(let i=0;i<3;i++){await page.evaluate(()=>__sample.choose(30));await page.waitForTimeout(150);}
  const afterReset=await page.evaluate(()=>({geo:__renderer.info.memory.geometries,textures:__renderer.info.memory.textures,live:__sample.stats.liveSkeletons}));
  if(!initial.castTracks.some(t=>t.startsWith('upperarm')))console.log('Actual track names:',await page.evaluate(()=>__charRig.walk.getClip().tracks.map(t=>t.name).slice(0,65)));
  assert(initial.state.playerLoaded);assert(initial.castTracks.some(t=>t.startsWith('upperarm')),'casting must animate arms');
  assert(Math.hypot(p1.x-p0.x,p1.z-p0.z)>2,'player must actually move');assert(dash.dashCd>0);assert.equal(paused,'pause');
- assert.equal(state.snapshot.loadedEnemyModels,30);assert.notEqual(state.rigs[0].boneUUID,state.rigs[1].boneUUID);
+ assert.equal(state.snapshot.loadedEnemyModels,30);
+ if(state.rigs[0].vat){assert.equal(state.snapshot.crowdInstances,30);assert.notEqual(state.rigs[0].renderIndex,state.rigs[1].renderIndex);assert.notEqual(state.rigs[0].runClock,state.rigs[1].runClock);}
+ else assert.notEqual(state.rigs[0].boneUUID,state.rigs[1].boneUUID);
  assert.equal(afterReset.live,30);assert(afterReset.textures<=beforeReset.textures+3,'restarts must release bone textures');
  assert.equal(errors.length,0,JSON.stringify({errors,httpErrors}));
  await fs.writeFile(path.join(out,'functional.json'),JSON.stringify({initial,p0,p1,dash,paused,state,beforeReset,afterReset,errors,warnings,httpErrors,passed:true},null,2));

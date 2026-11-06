@@ -1,0 +1,22 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),dir=path.join(root,'evidence/kaykit-performance');
+const read=name=>JSON.parse(fs.readFileSync(path.join(dir,name),'utf8'));
+const regression=read('regression.json'),desktop=read('endurance.json'),isolated=read('endurance-moving-confirmation.json');
+const baseline=read('isolated-legacy.json').result;
+const functional=JSON.parse(fs.readFileSync(path.join(root,'evidence/kaykit-sample/functional.json'),'utf8'));
+assert(regression.passed&&functional.passed);
+assert.equal(desktop.context.headless,false);assert.equal(isolated.context.headless,true);
+const summarize=(r,context)=>{
+ assert.equal(r.actualCountMin,100);assert.equal(r.actualCountMax,100);
+ assert.equal(r.drawnInstancesMin,100);assert.equal(r.drawnInstancesMax,100);
+ assert(r.trianglesMin>=593400);assert(r.simulationTime>=r.requestedSeconds+2.5);
+ assert.equal(r.snapshot.phase,'combat');assert(r.environment.renderer.includes('Intel'));
+ const targetMet=r.fps>=59&&r.frameMsP95<=20&&r.over33msPercent<1&&r.worstSecondFPS>=55;
+ return {name:r.name,context,seconds:r.requestedSeconds,fps:r.fps,p95Ms:r.frameMsP95,p99Ms:r.frameMsP99,worstSecondFPS:r.worstSecondFPS,longFramePercent:r.over33msPercent,targetMet,actualCountMin:r.actualCountMin,drawnInstancesMin:r.drawnInstancesMin,trianglesMin:r.trianglesMin,simulationTime:r.simulationTime,environment:r.environment};
+};
+assert.equal(desktop.errors.length,0);assert.equal(isolated.errors.length,0);
+const foreground=desktop.results.filter(r=>r.count===100).map(r=>summarize(r,'visible Chrome window'));
+const confirmation=isolated.results.map(r=>summarize(r,'headless Chrome, hardware GPU'));
+const report={functionalPassed:true,strictForeground60Passed:foreground.every(r=>r.targetMet),isolatedConfirmationPassed:confirmation.every(r=>r.targetMet),baseline:{fps:baseline.fps,seconds:baseline.requestedSeconds,drawCallsMax:baseline.drawCallsMax,workMsMean:baseline.workMsMean},foreground,confirmation,poseChecks:regression.poses,scope:'1280x720, pixel ratio 1, Intel UHD 630, automatic quality, 100 Skeleton Warriors with AI/collision/auto spells; no full 22-minute run or mobile test.',tradeoff:'Automatic low quality uses Lambert lighting for the crowd. Full geometry and interpolated animation retained; antialiasing unchanged.',limitations:'Foreground movement had occasional short drops; this is near 60 FPS, not a guarantee of uninterrupted 60. Headless confirmation excludes native window occlusion.',sources:['isolated-legacy.json','endurance.json','endurance-moving-confirmation.json','regression.json','../kaykit-sample/functional.json']};
+fs.writeFileSync(path.join(dir,'acceptance.json'),JSON.stringify(report,null,2));
+console.log(JSON.stringify({functionalPassed:report.functionalPassed,strictForeground60Passed:report.strictForeground60Passed,isolatedConfirmationPassed:report.isolatedConfirmationPassed,foreground:foreground.map(r=>({name:r.name,fps:r.fps,targetMet:r.targetMet})),confirmation:confirmation.map(r=>({fps:r.fps,targetMet:r.targetMet}))}));

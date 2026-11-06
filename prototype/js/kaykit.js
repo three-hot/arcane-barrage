@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../style-lab/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from '../style-lab/jsm/utils/BufferGeometryUtils.js';
+import { buildCrowdRig, animateCrowdRig, releaseCrowdRig } from './kaykit-crowd.js';
+export { flushCrowds, crowdInstanceCount } from './kaykit-crowd.js';
 
 export const kaykitEnabled = new URLSearchParams(location.search).has('kaykit');
+export const crowdOptimized = kaykitEnabled && !new URLSearchParams(location.search).has('legacyCrowd');
 const assets = {
   mage: new URL('../assets/kaykit/adventurers/Mage.glb', import.meta.url).href,
   skeleton: new URL('../assets/kaykit/skeletons/Skeleton_Warrior.glb', import.meta.url).href
@@ -96,9 +99,22 @@ function create(kind,height) {
   return rig;
 }
 export function buildKaykitCharacter(element='fire') {const rig=create('mage',2.05);rig.element=element;rig.ring.material.color.setHex(colours[element]);return rig;}
-export function buildKaykitEnemy(options={}) {const rig=create('skeleton',options.height||1.85);rig.variant=options.variant;rig.root.userData.kaykitRig=rig;return rig.root;}
+export function buildKaykitEnemy(options={}) {
+  if(new URLSearchParams(location.search).has('legacyCrowd')){const rig=create('skeleton',options.height||1.85);rig.variant=options.variant;rig.root.userData.kaykitRig=rig;return rig.root;}
+  const root=new THREE.Group();root.name='KayKit_skeleton';
+  const rig={kaykit:true,kind:'skeleton',root,variant:options.variant,model:null,released:false};root.userData.kaykitRig=rig;kaykitStats.liveSkeletons++;
+  rig.ready=template('skeleton').then(async gltf=>{
+    if(rig.released)return false;
+    await buildCrowdRig(root,gltf,options.height||1.85,rig);
+    if(rig.released)return false;
+    kaykitStats.crowd={vertices:rig.batch.vertices,triangles:rig.batch.triangles,textureBytes:rig.batch.bytes,clipFrames:rig.batch.ranges.map(r=>r.count),mode:'instanced-vertex-animation'};
+    return !!rig.model;
+  }).catch(error=>{rig.error=error.message;kaykitStats.failed.push(error.message);console.error('KayKit crowd unavailable',error);return false;});
+  return root;
+}
 export function animateKaykit(rig,dt,state={}) {
   if(!rig.model||rig.released)return;
+  if(rig.vat)return animateCrowdRig(rig,dt,state);
   const moving=state.moving??((state.speed||0)>.08&&!state.paralyzed);
   const next=moving&&!state.dead?rig.walk:rig.idle;
   if(next!==rig.current){rig.current.fadeOut(.12);next.reset().fadeIn(.12).play();rig.current=next;}
@@ -111,5 +127,5 @@ export function animateKaykit(rig,dt,state={}) {
 export function castKaykit(rig) {if(!rig.castAction)return;rig.castAction.reset().setEffectiveWeight(1).play();rig.castRemaining=rig.castAction.getClip().duration;}
 export function resetKaykit(rig) {if(!rig.mixer)return;rig.mixer.stopAllAction();rig.castRemaining=0;rig.idle.reset().play();rig.current=rig.idle;rig.model.rotation.z=0;}
 export function elementKaykit(rig,element){rig.element=element;rig.ring.material.color.setHex(colours[element]||colours.fire);}
-export function releaseKaykit(rig){if(rig.released)return;rig.released=true;if(rig.kind==='skeleton')kaykitStats.liveSkeletons--;rig.mixer?.stopAllAction();if(rig.mixer)rig.mixer.uncacheRoot(rig.animationRoot);rig.materials.forEach(x=>x.material.dispose());const skeletons=new Set();rig.root.traverse(o=>{if(o.isSkinnedMesh)skeletons.add(o.skeleton);});skeletons.forEach(s=>s.dispose());rig.ring.geometry.dispose();rig.ring.material.dispose();rig.root.removeFromParent();}
+export function releaseKaykit(rig){if(rig.released)return;rig.released=true;if(rig.kind==='skeleton')kaykitStats.liveSkeletons--;if(rig.vat){releaseCrowdRig(rig);rig.root.removeFromParent();return;}if(!rig.materials){rig.root.removeFromParent();return;}rig.mixer?.stopAllAction();if(rig.mixer)rig.mixer.uncacheRoot(rig.animationRoot);rig.materials.forEach(x=>x.material.dispose());const skeletons=new Set();rig.root.traverse(o=>{if(o.isSkinnedMesh)skeletons.add(o.skeleton);});skeletons.forEach(s=>s.dispose());rig.ring.geometry.dispose();rig.ring.material.dispose();rig.root.removeFromParent();}
 export const preloadKaykit = () => Promise.all([template('mage'),template('skeleton')]);

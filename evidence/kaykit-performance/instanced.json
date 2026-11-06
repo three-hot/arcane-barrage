@@ -1,0 +1,149 @@
+{
+  "result": {
+    "environment": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "viewport": [
+        1280,
+        720
+      ],
+      "devicePixelRatio": 1,
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vendor": "Google Inc. (Intel)",
+      "assetMode": "kaykit"
+    },
+    "count": 100,
+    "actualCountMin": 100,
+    "actualCountMax": 100,
+    "quality": "auto",
+    "pixelRatio": 1,
+    "shadows": false,
+    "warmupSeconds": 3,
+    "requestedSeconds": 8,
+    "wallSeconds": 8.008699999999255,
+    "frames": 206,
+    "fps": 25.83007322700371,
+    "frameMsMean": 38.71456310679612,
+    "frameMsP95": 66.69999999999891,
+    "frameMsMax": 66.90000000000055,
+    "over33msPercent": 67.96116504854369,
+    "over50msPercent": 25.728155339805824,
+    "workMsMean": 5.128640776590525,
+    "drawCallsMax": 437,
+    "trianglesMax": 662139,
+    "snapshot": {
+      "phase": "combat",
+      "stressCount": 100,
+      "enemies": 100,
+      "loadedEnemyModels": 100,
+      "playerLoaded": true,
+      "playerClips": [
+        "Idle",
+        "Running_A",
+        "Spellcast_Shoot"
+      ],
+      "projectiles": 0,
+      "drawCalls": 411,
+      "geometries": 106,
+      "textures": 7
+    }
+  },
+  "top": [
+    {
+      "name": "(idle) @ native:0",
+      "ms": 4966.3
+    },
+    {
+      "name": "(program) @ native:0",
+      "ms": 325.7
+    },
+    {
+      "name": "updateEnemies @ main.js?v=20261028-f22c:2414",
+      "ms": 138.2
+    },
+    {
+      "name": "getProgram @ three.module.js:16874",
+      "ms": 102.9
+    },
+    {
+      "name": "getParameters @ three.module.js:6826",
+      "ms": 95.7
+    },
+    {
+      "name": "updateFloats @ main.js?v=20261028-f22c:2904",
+      "ms": 62.5
+    },
+    {
+      "name": "resolveTerrainCollision @ main.js?v=20261028-f22c:2685",
+      "ms": 35.2
+    },
+    {
+      "name": "(garbage collector) @ native:0",
+      "ms": 21.8
+    },
+    {
+      "name": "loop @ main.js?v=20261028-f22c:3297",
+      "ms": 17.5
+    },
+    {
+      "name": "WebGLRenderer.renderBufferDirect @ three.module.js:15935",
+      "ms": 16.6
+    },
+    {
+      "name": "bindVertexArray @ native:0",
+      "ms": 15.9
+    },
+    {
+      "name": "uniformMatrix4fv @ native:0",
+      "ms": 14.3
+    },
+    {
+      "name": "multiplyMatrices @ three.core.js:11843",
+      "ms": 14
+    },
+    {
+      "name": "projectObject @ three.module.js:16549",
+      "ms": 13.9
+    },
+    {
+      "name": "updateWorldMatrix @ three.core.js:14327",
+      "ms": 13
+    },
+    {
+      "name": "updateMatrixWorld @ three.core.js:14280",
+      "ms": 12.7
+    },
+    {
+      "name": "step @ main.js?v=20261028-f22c:3236",
+      "ms": 12.2
+    },
+    {
+      "name": "bufferSubData @ native:0",
+      "ms": 12
+    },
+    {
+      "name": "setFromEuler @ three.core.js:3702",
+      "ms": 11.6
+    },
+    {
+      "name": "drawElements @ native:0",
+      "ms": 10.6
+    },
+    {
+      "name": "evaluate @ three.core.js:41358",
+      "ms": 9.7
+    },
+    {
+      "name": "updateHUD @ main.js?v=20261028-f22c:2943",
+      "ms": 9.3
+    },
+    {
+      "name": "updateEnemyAI @ main.js?v=20261028-f22c:2241",
+      "ms": 7.9
+    },
+    {
+      "name": "getBindingState @ three.module.js:1656",
+      "ms": 7.3
+    }
+  ],
+  "errors": []
+}

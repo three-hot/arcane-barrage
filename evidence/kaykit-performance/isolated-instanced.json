@@ -1,0 +1,149 @@
+{
+  "result": {
+    "environment": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "viewport": [
+        1280,
+        720
+      ],
+      "devicePixelRatio": 1,
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "vendor": "Google Inc. (Intel)",
+      "assetMode": "kaykit"
+    },
+    "count": 100,
+    "actualCountMin": 100,
+    "actualCountMax": 100,
+    "quality": "auto",
+    "pixelRatio": 1,
+    "shadows": false,
+    "warmupSeconds": 3,
+    "requestedSeconds": 8,
+    "wallSeconds": 8.000900000002234,
+    "frames": 477,
+    "fps": 59.562459417611514,
+    "frameMsMean": 16.78909853249476,
+    "frameMsP95": 16.800000000000182,
+    "frameMsMax": 33.399999999999636,
+    "over33msPercent": 0.41928721174004197,
+    "over50msPercent": 0,
+    "workMsMean": 4.798742138388209,
+    "drawCallsMax": 439,
+    "trianglesMax": 662043,
+    "snapshot": {
+      "phase": "combat",
+      "stressCount": 100,
+      "enemies": 100,
+      "loadedEnemyModels": 100,
+      "playerLoaded": true,
+      "playerClips": [
+        "Idle",
+        "Running_A",
+        "Spellcast_Shoot"
+      ],
+      "projectiles": 0,
+      "drawCalls": 413,
+      "geometries": 110,
+      "textures": 7
+    }
+  },
+  "top": [
+    {
+      "name": "(idle) @ native:0",
+      "ms": 4071.5
+    },
+    {
+      "name": "(program) @ native:0",
+      "ms": 391
+    },
+    {
+      "name": "getParameters @ three.module.js:6826",
+      "ms": 246.9
+    },
+    {
+      "name": "updateEnemies @ main.js?v=20261028-f22c:2414",
+      "ms": 180.3
+    },
+    {
+      "name": "getProgram @ three.module.js:16874",
+      "ms": 177.9
+    },
+    {
+      "name": "updateFloats @ main.js?v=20261028-f22c:2904",
+      "ms": 150.3
+    },
+    {
+      "name": "resolveTerrainCollision @ main.js?v=20261028-f22c:2685",
+      "ms": 71.9
+    },
+    {
+      "name": "WebGLRenderer.renderBufferDirect @ three.module.js:15935",
+      "ms": 41.1
+    },
+    {
+      "name": "setProgram @ three.module.js:17021",
+      "ms": 37.6
+    },
+    {
+      "name": "updateMatrixWorld @ three.core.js:14280",
+      "ms": 33.7
+    },
+    {
+      "name": "bindVertexArray @ native:0",
+      "ms": 27.2
+    },
+    {
+      "name": "updateHUD @ main.js?v=20261028-f22c:2943",
+      "ms": 26.7
+    },
+    {
+      "name": "projectObject @ three.module.js:16549",
+      "ms": 25.4
+    },
+    {
+      "name": "refreshFogUniforms @ three.module.js:13940",
+      "ms": 22
+    },
+    {
+      "name": "upload @ three.module.js:5536",
+      "ms": 18.6
+    },
+    {
+      "name": "(garbage collector) @ native:0",
+      "ms": 18.1
+    },
+    {
+      "name": "uniformMatrix4fv @ native:0",
+      "ms": 17.3
+    },
+    {
+      "name": "bindBuffer @ native:0",
+      "ms": 15.4
+    },
+    {
+      "name": "setValueV3f @ three.module.js:4609",
+      "ms": 14.6
+    },
+    {
+      "name": "drawElements @ native:0",
+      "ms": 13.8
+    },
+    {
+      "name": "flush @ kaykit-crowd.js:128",
+      "ms": 13.7
+    },
+    {
+      "name": "multiplyMatrices @ three.core.js:11843",
+      "ms": 12.4
+    },
+    {
+      "name": "markUniformsLightsNeedsUpdate @ three.module.js:17422",
+      "ms": 12
+    },
+    {
+      "name": "bufferSubData @ native:0",
+      "ms": 11.5
+    }
+  ],
+  "errors": []
+}

@@ -4,6 +4,8 @@ import { buildCharacter, animateCharacter, applyElement, castCharacter, resetCha
 import { EL, ORDER, counterMul, applyMainLevel } from './elements.js?v=20261028-f22c';
 import { buildEnemy, animateEnemy, releaseEnemy, ENEMY_VARIANTS } from './enemy3d.js?v=20261028-f22c';
 import { audio } from './audio.js?v=20261028-f22c';
+import { flushCrowds, crowdOptimized, crowdInstanceCount } from './kaykit.js';
+import { createFlatMarker, flushFlatMarkers } from './flat-markers.js';
 import { sampleSettings, installSample, recordSampleFrame } from './sample-controls.js';
 import { createProgression, rollOffers, applyOffer, advanceArea, defeatFinalBoss,
   canSwitchSub, switchSub, tickProgression, deriveSpellStats, effectiveCombatMods, SPECIALIZATIONS, chooseSpecialization, CARD_POOL } from './progression.js?v=20261028-f22c';
@@ -212,7 +214,7 @@ const geoTet = new THREE.TetrahedronGeometry(1);
 
 function fxShock(pos, color, radius = 2, dur = 0.4, opacity = 0.85) {
   if (fxActive.length >= 90) return;
-  const m = new THREE.Mesh(geoRing, new THREE.MeshBasicMaterial({
+  const m = crowdOptimized ? createFlatMarker(scene,'ring',color,opacity) : new THREE.Mesh(geoRing, new THREE.MeshBasicMaterial({
     color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false
   }));
   m.rotation.x = -Math.PI / 2;
@@ -282,7 +284,7 @@ function fxLine(from, to, color, dur = 0.16, jitter = 0.5) {
 }
 
 function fxGroundRing(pos, color, r, dur = 0.6, opacity = 0.6) {
-  const m = new THREE.Mesh(geoRing, new THREE.MeshBasicMaterial({
+  const m = crowdOptimized ? createFlatMarker(scene,'ring',color,opacity) : new THREE.Mesh(geoRing, new THREE.MeshBasicMaterial({
     color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false
   }));
   m.rotation.x = -Math.PI / 2;
@@ -518,6 +520,7 @@ function updatePlayer(dt) {
 }
 
 function damagePlayer(amount, source = {}) {
+  if (sampleSettings.stressCount !== null) return 0;
   if (phase === 'prologue') return 0;
   if (P.dashActive > 0 && !dodgeRewarded) { resonance = Math.min(360, resonance + 8 * (1 + (progression?.mods.resonanceGain || 0))); dodgeRewarded = true; }
   if (P.iframe > 0 || !P.alive) return 0;
@@ -2166,8 +2169,9 @@ function warnCharge(e, duration) {
   if (e.arrow) disposeObject(e.arrow);
   const length = e.cfg.chargeSpeed * e.cfg.chargeDuration;
   e.chargeDir.set(P.pos.x - e.pos.x, 0, P.pos.z - e.pos.z).normalize();
-  e.arrow = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.7, e.radius), length),
+  e.arrow = crowdOptimized ? createFlatMarker(scene,'plane',0xff7355,0.4) : new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.7, e.radius), length),
     new THREE.MeshBasicMaterial({ color: 0xff7355, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false }));
+  if(crowdOptimized)e.arrow.scale.set(Math.max(0.7,e.radius),length,1);
   e.arrow.rotation.x = -Math.PI / 2; e.arrow.rotation.z = -Math.atan2(e.chargeDir.x, e.chargeDir.z);
   e.arrow.position.copy(e.pos).addScaledVector(e.chargeDir, length / 2); e.arrow.position.y = 0.1;
   scene.add(e.arrow); fxGroundRing(e.pos, 0xff7355, e.radius * 1.5, duration);
@@ -3308,7 +3312,7 @@ function loop(now) {
   if (phase === 'combat' || phase === 'prologue' || phase === 'menu' || phase === 'over') {
     currentArea?.update(G.time, visualDt); fxUpdate(visualDt); updateFloats(visualDt);
   }
-  updateCamera(visualDt); syncElementInstances(); renderer.render(scene, camera);
+  updateCamera(visualDt); syncElementInstances(); flushCrowds(scene,lowQuality); flushFlatMarkers(scene); renderer.render(scene, camera);
   recordSampleFrame(rawFrameMs, performance.now() - workStart, renderer, now);
 }
 function buildPickers() {
@@ -3464,11 +3468,13 @@ if (new URLSearchParams(location.search).has('debug')) {
 }
 
 installSample({renderer,
+  drawn: () => crowdInstanceCount(scene),
   play: () => { setMain('fire'); startRun(); },
   count: () => enemies.filter(e=>e.alive).length,
   quality: mode => { qualityMode=mode; updateQuality(0); },
   snapshot: () => ({phase,stressCount:sampleSettings.stressCount,enemies:enemies.filter(e=>e.alive).length,
     loadedEnemyModels:enemies.filter(e=>e.alive&&e.mesh.userData.kaykitRig?.model).length,
+    crowdInstances:crowdInstanceCount(scene),
     playerLoaded:!!charRig.model,playerClips:charRig.kaykit?['Idle','Running_A','Spellcast_Shoot']:['idle','walk','cast'],
     projectiles:projectiles.length,drawCalls:renderer.info.render.calls,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures}),
   stress: async count => {

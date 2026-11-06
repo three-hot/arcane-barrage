@@ -1,0 +1,37 @@
+{
+  "purpose": "Diagnostic ablations only; hidden/render-disabled cases are NOT acceptance results",
+  "results": [
+    {
+      "mode": "empty",
+      "frames": 226,
+      "fps": 56.429463171015215,
+      "gpuMsMean": 10.986015533333333,
+      "gpuSamples": 225,
+      "ext": true
+    },
+    {
+      "mode": "full",
+      "frames": 241,
+      "fps": 60.04734022671248,
+      "gpuMsMean": 13.834553208333325,
+      "gpuSamples": 240,
+      "ext": true
+    },
+    {
+      "mode": "crowd-hidden",
+      "frames": 241,
+      "fps": 60.161262138312374,
+      "gpuMsMean": 6.974042100000004,
+      "gpuSamples": 240,
+      "ext": true
+    },
+    {
+      "mode": "render-disabled",
+      "frames": 241,
+      "fps": 60.19281682400598,
+      "gpuMsMean": null,
+      "gpuSamples": 0,
+      "ext": true
+    }
+  ]
+}

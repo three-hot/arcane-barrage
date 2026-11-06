@@ -1,0 +1,120 @@
+{
+  "functionalPassed": true,
+  "strictForeground60Passed": false,
+  "isolatedConfirmationPassed": false,
+  "baseline": {
+    "fps": 39.29419664507144,
+    "seconds": 8,
+    "drawCallsMax": 828,
+    "workMsMean": 24.25031645575986
+  },
+  "foreground": [
+    {
+      "name": "100-stationary",
+      "context": "visible Chrome window",
+      "seconds": 60,
+      "fps": 59.66990760412241,
+      "p95Ms": 16.80000000000291,
+      "p99Ms": 16.900000000001455,
+      "worstSecondFPS": 55,
+      "longFramePercent": 0.16755096341803966,
+      "targetMet": true,
+      "actualCountMin": 100,
+      "drawnInstancesMin": 100,
+      "trianglesMin": 652943,
+      "simulationTime": 63.01669999999518,
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 0.9999999996722408,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "kaykit"
+      }
+    },
+    {
+      "name": "100-moving-and-dashing",
+      "context": "visible Chrome window",
+      "seconds": 60,
+      "fps": 59.02025051113671,
+      "p95Ms": 16.80000000000291,
+      "p99Ms": 33.39999999999418,
+      "worstSecondFPS": 35,
+      "longFramePercent": 1.0446075663466967,
+      "targetMet": false,
+      "actualCountMin": 100,
+      "drawnInstancesMin": 100,
+      "trianglesMin": 652671,
+      "simulationTime": 62.999799999995396,
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 0.9999999996722408,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "kaykit"
+      }
+    }
+  ],
+  "confirmation": [
+    {
+      "name": "100-moving-and-dashing",
+      "context": "headless Chrome, hardware GPU",
+      "seconds": 60,
+      "fps": 59.370030968421545,
+      "p95Ms": 16.80000000000291,
+      "p99Ms": 16.900000000001455,
+      "worstSecondFPS": 41,
+      "longFramePercent": 0.7018528916339135,
+      "targetMet": false,
+      "actualCountMin": 100,
+      "drawnInstancesMin": 100,
+      "trianglesMin": 652671,
+      "simulationTime": 63.01659999999533,
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+        "viewport": [
+          1280,
+          720
+        ],
+        "devicePixelRatio": 1,
+        "antialias": true,
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00009BC8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "vendor": "Google Inc. (Intel)",
+        "assetMode": "kaykit"
+      }
+    }
+  ],
+  "poseChecks": {
+    "vertices": 6117,
+    "triangles": 5934,
+    "instances": 100,
+    "independentPhases": 100,
+    "exactMax": 0.001745733911165012,
+    "interpolatedMax": 0.004676070065421337,
+    "checked": 108,
+    "hitA": 1,
+    "hitB": 0,
+    "freeze": true,
+    "paralyzed": 1,
+    "transformError": 2.960995892919982e-8,
+    "geometryVisible": true,
+    "opacity": 1
+  },
+  "scope": "1280x720, pixel ratio 1, Intel UHD 630, automatic quality, 100 Skeleton Warriors with AI/collision/auto spells; no full 22-minute run or mobile test.",
+  "tradeoff": "Automatic low quality uses Lambert lighting for the crowd. Full geometry and interpolated animation retained; antialiasing unchanged.",
+  "limitations": "Foreground movement had occasional short drops; this is near 60 FPS, not a guarantee of uninterrupted 60. Headless confirmation excludes native window occlusion.",
+  "sources": [
+    "isolated-legacy.json",
+    "endurance.json",
+    "endurance-moving-confirmation.json",
+    "regression.json",
+    "../kaykit-sample/functional.json"
+  ]
+}

@@ -1,148 +1,53 @@
 {
-  "first": {
-    "swings": 3,
-    "comboHits": 1,
-    "earned": 0,
-    "empowered": 0,
-    "casts": 1,
-    "retreats": 1,
-    "interrupts": 0,
-    "loadout": {
-      "slots": [
-        null,
-        null,
-        null,
-        null
-      ],
-      "bag": [],
-      "marks": {
-        "sword": 0,
-        "spell": 0
-      },
-      "tally": {
-        "sword": {},
-        "spell": {}
-      }
-    },
-    "bossHp": null,
-    "time": 1.7658999999999982,
-    "hp": 85,
-    "phase": "combat",
-    "main": "fire",
-    "kills": 1
-  },
   "end": {
-    "swings": 397,
-    "comboHits": 4,
-    "earned": 0,
-    "empowered": 0,
-    "casts": 242,
-    "retreats": 26,
-    "interrupts": 0,
-    "loadout": {
-      "slots": [
-        {
-          "id": 1,
-          "type": "thunder",
-          "rank": 3,
-          "route": "sword"
-        },
-        {
-          "id": 2,
-          "type": "fire",
-          "rank": 1,
-          "route": "spell"
-        },
-        {
-          "id": 3,
-          "type": "water",
-          "rank": 1,
-          "route": "sword"
-        },
-        {
-          "id": 4,
-          "type": "fire",
-          "rank": 1,
-          "route": "spell"
-        }
-      ],
-      "bag": [
-        {
-          "id": 1,
-          "type": "thunder",
-          "rank": 3,
-          "route": "sword"
-        },
-        {
-          "id": 2,
-          "type": "fire",
-          "rank": 1,
-          "route": "spell"
-        },
-        {
-          "id": 3,
-          "type": "water",
-          "rank": 1,
-          "route": "sword"
-        },
-        {
-          "id": 4,
-          "type": "fire",
-          "rank": 1,
-          "route": "spell"
-        }
-      ],
-      "marks": {
-        "sword": 0,
-        "spell": 0
-      },
-      "tally": {
-        "sword": {
-          "thunder": 2,
-          "water": 2
-        },
-        "spell": {
-          "fire": 72
-        }
+    "swings": 395,
+    "comboHits": 3,
+    "steps": 4,
+    "heavySlashes": 64,
+    "waves": 36,
+    "casts": 227,
+    "echoes": 0,
+    "linkedSwords": 44,
+    "linkedSpells": 4,
+    "retreats": 27,
+    "interrupts": 2,
+    "tree": {
+      "points": 0,
+      "ranks": {
+        "step": 1,
+        "split": 1,
+        "weave": 1,
+        "heavy": 1,
+        "wave": 1,
+        "pierce": 1
       }
     },
-    "bossHp": -4.517800000000107,
-    "time": 134.21680000000183,
+    "bossHp": -24.019048000000257,
+    "time": 133.80720000000687,
     "hp": 100,
     "phase": "over",
-    "main": "fire",
-    "kills": 42
+    "kills": 43
   },
   "restart": {
     "swings": 0,
     "comboHits": 0,
-    "earned": 0,
-    "empowered": 0,
+    "steps": 0,
+    "heavySlashes": 0,
+    "waves": 0,
     "casts": 0,
+    "echoes": 0,
+    "linkedSwords": 0,
+    "linkedSpells": 0,
     "retreats": 0,
     "interrupts": 0,
-    "loadout": {
-      "slots": [
-        null,
-        null,
-        null,
-        null
-      ],
-      "bag": [],
-      "marks": {
-        "sword": 0,
-        "spell": 0
-      },
-      "tally": {
-        "sword": {},
-        "spell": {}
-      }
+    "tree": {
+      "points": 0,
+      "ranks": {}
     },
     "bossHp": null,
-    "time": 0.06120000000000005,
+    "time": 0.11680000000000007,
     "hp": 100,
     "phase": "combat",
-    "main": "fire",
     "kills": 0
   },
   "errors": []

@@ -113,7 +113,14 @@ function resumeRun() {
 }
 function offerUpgrade() {
   if (!pendingLevels || !P.alive || G.over) return;
-  if(duel){duel.loadout.upgrade(G.lv);return;}
+  if(duel){
+    duel.tree.grant(pendingLevels);
+    P.hp=Math.min(P.maxHp,P.hp+8*pendingLevels);
+    pendingLevels=0;
+    captureVitals();
+    duel.tree.open(resumeRun);
+    return;
+  }
   captureVitals();
   const starter = !progression.unlockedSubs.length && progression.mainLevel >= 2;
   progression = starter ? firstSubOffers(progression) : rollOffers(progression);
@@ -603,11 +610,17 @@ function makeProjMesh(el, level = 1) {
   return projectileArt(el, level);
 }
 
-function fireProjectile(charge = 1) {
+function fireProjectile(skill = null) {
   if (!P.mainEl) return;
   audio.play('spell.fire', { element: P.mainEl });
   const cfg = spellStats(), shotId = ++combatRuntime.shotId;
-  if(charge>1){cfg.damage*=charge;cfg.splash=Math.max(3,cfg.splash)*1.6;cfg.radius*=1.35;fxGroundRing(P.pos,0xffd783,1.65,.35);}
+  if(skill){
+    cfg.duelSplit=skill.split;
+    cfg.pierce=(cfg.pierce||0)+skill.pierce;
+    cfg.damage*=1+.30*skill.linked;
+    if(skill.echo)cfg.burstCount=(cfg.burstCount||1)+1;
+    if(skill.linked)fxGroundRing(P.pos,0xffd783,1.65,.35);
+  }
   const burst = combatRuntime.pendingBurst && Boolean(combatMods().burstEveryN);
   if (burst) combatRuntime.pendingBurst = false;
   const count = cfg.burstCount || 1;
@@ -630,7 +643,8 @@ function updateMainSalvos(dt) {
 
 function launchMainCast(cast) {
   const { cfg, element: el, shotId, burst } = cast;
-  const count = cast.sequence === 0 ? (cfg.multi || 1) : 1;
+  const nativeCount = cast.sequence === 0 ? (cfg.multi || 1) : 1;
+  const count = nativeCount + (cast.sequence === 0 && cfg.duelSplit ? 2 : 0);
   const candidates = enemies.filter(e => e.alive && e.hp > 0).sort((a, b) => a.pos.distanceToSquared(P.pos) - b.pos.distanceToSquared(P.pos));
   for (let i = 0; i < count; i++) {
     const spread = (i - (count - 1) / 2) * 0.16;
@@ -642,10 +656,11 @@ function launchMainCast(cast) {
     mesh.position.copy(start);
     if (el === 'wind') mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
     scene.add(mesh);
+    const sideShot=count>nativeCount&&(i===0||i===count-1);
     const p = {
       id: ++projId, shotId, evolutionElement: progression?.cardStacks['ev_' + el] && progression.subElement === el ? el : null,
       origin: 'main', generation: 0, canTrigger: true, forceCrit: burst, el, subEl: cast.subEl, mesh,
-      pos: start.clone(), dir, speed: cfg.speed, radius: cfg.radius, damage: cfg.damage,
+      pos: start.clone(), dir, speed: cfg.speed, radius: cfg.radius, damage: cfg.damage * (sideShot ? .48+.10*cfg.duelSplit : 1),
       life: cfg.range / cfg.speed, maxLife: cfg.range / cfg.speed,
       pierce: cfg.pierce || 0, hitIds: new Set(), splash: (cfg.splash || 0) * (burst ? 2 : 1), splashRatio: cfg.splashRatio || 0,
       bounce: cfg.bounce || 0, bounceRange: cfg.bounceRange || 9, bounceFalloff: cfg.bounceFalloff || 0.82,
@@ -659,7 +674,9 @@ function launchMainCast(cast) {
     };
     if (cfg.meteor || cfg.earthArc) {
       const landing = cast.target.clone().setY(0.15);
-      landing.x += (i - (count - 1) / 2) * 1.8;
+      const spreadOffset=(i-(count-1)/2)*1.8;
+      if(cfg.duelSplit)landing.addScaledVector(new THREE.Vector3(Math.cos(cast.facing),0,-Math.sin(cast.facing)),spreadOffset);
+      else landing.x+=spreadOffset;
       if (cfg.landingFan) landing.add(new THREE.Vector3(dir.z, 0, -dir.x).multiplyScalar((cast.sequence - 1) * cfg.landingFan));
       if (cfg.earthArc) { const delta = landing.clone().sub(start).setY(0); if (delta.length() > 24) landing.copy(start).add(delta.normalize().multiplyScalar(24)).setY(0.15); }
       resolveTerrainCollision(landing, cfg.radius);
@@ -803,7 +820,7 @@ function onHit(p, enemy) {
     if (toP.dot(facing) > 0.5) {
       const reduced = p.damage * 0.2 * counterMul(p.el, enemy.el);
       dealEnemyDamage(enemy, reduced);
-      if(duel && primary)duel.loadout.apply('spell',enemy,reduced,p.shotId,applyDuelProc);
+      if(duel && primary)duel.spellHit();
       enemy.hitFlash = 0.12;
       P.stats.damage += reduced;
       floatDamage(enemy.pos, Math.round(reduced), p.el, false, 0.85);
@@ -825,7 +842,7 @@ function onHit(p, enemy) {
   }
   const dmg = p.damage * cm * directMultiplier * (crit ? 1.9 + (hitMods.critMult || 0) : 1);
   dealEnemyDamage(enemy, dmg, { critical: crit });
-  if(duel && primary)duel.loadout.apply('spell',enemy,dmg,p.shotId,applyDuelProc);
+  if(duel && primary)duel.spellHit();
   if (primary) {
     if (hitMods.staticChance && p.el === 'thunder' && Math.random() < Math.min(1, hitMods.staticChance)) applyControl(enemy, 'main', 'stun', 1, 0.8);
     if (hitMods.pierceVuln && p.el === 'wind' && p.pierce > 0) enemy.vulnerability = { stacks: Math.min(2, (enemy.vulnerability?.stacks || 0) + 1), remaining: COMBAT_INITIALS.vulnerabilitySeconds };
@@ -942,27 +959,6 @@ function onHit(p, enemy) {
   p.alive = false;
 }
 
-function applyDuelProc(type,rank,enemy,damage){
-  const power=1+.45*(rank-1), at=enemy.pos.clone().setY(.8);
-  if(type==='edge'){
-    const direction=at.clone().sub(P.pos).setY(0);
-    if(direction.lengthSq()<.001)direction.copy(input.aimDir);else direction.normalize();
-    spawnSecondaryProjectile('wind',at,direction,damage*.55*power,
-      {origin:'sub',speed:31,life:.48,maxLife:.48,pierce:2,radius:.45,hitIds:new Set([enemy.id])});
-    spellEffects.sub('wind',at,rank);return;
-  }
-  if(type==='ignite'||type==='burst'){
-    if(type==='ignite')enemy.burn.length=0;
-    const radius=(type==='ignite'?3.5:2.4)+.12*Math.min(rank-1,8);
-    const amount=damage*(type==='ignite' ? .95 : .35)*power;
-    fxShock(at,EL.fire.color,radius,.3);spellEffects.sub('fire',at,rank);
-    for(const e of enemies)if(e.alive && e.pos.distanceTo(enemy.pos)<=radius+e.radius){
-      dealEnemyDamage(e,amount,{origin:'sub'});P.stats.damage+=amount;e.hitFlash=.12;
-    }
-    return;
-  }
-  applySub(type,enemy,{pos:at},damage,true,{power,echo:1,visualRank:rank});
-}
 function applySub(subEl, enemy, p, dmg, secondary = false, context = null) {
   if (!subEl) return;
   const base = EL[subEl].sub, mods = combatMods();
@@ -3485,11 +3481,21 @@ if(duelMode){
   document.body.classList.add('duelist');
   duel=createDuel({scene,player:P,enemies,time:()=>G.time,level:()=>progression?.mainLevel||1,
     switchLock:()=>progression?.switchLock>0,spawn:spawnEnemy,marker:enemyMarker,bolt:e=>fireAtPlayer(e,{speed:9,damage:e.damage}),
-    dodge:dashPlayer,cast:charge=>{castCharacter(charRig);fireProjectile(charge);},
-    cooldown:()=>Math.max(.24,spellStats().cd),proc:applyDuelProc,
-    choices:()=>pauseRun('choices'),back:()=>pauseRun('pause'),
-    finish:()=>{pendingLevels--;P.hp=Math.min(P.maxHp,P.hp+8);captureVitals();audio.play('ui.confirm');
-      if(pendingLevels>0)offerUpgrade();else resumeRun();},
+    dodge:dashPlayer,cast:skill=>{castCharacter(charRig);fireProjectile(skill);},
+    cooldown:()=>Math.max(.24,spellStats().cd),
+    choices:()=>pauseRun('choices'),
+    advance:(target,distance)=>{
+      const from=P.pos.clone();
+      const direction=target.clone().sub(P.pos).setY(0).normalize();
+      P.pos.addScaledVector(direction,distance);
+      resolveTerrainSwept(from,P.pos,.55);
+      constrainArena(P.pos,1.6);
+    },
+    swordWave:(direction,damage)=>{
+      spawnSecondaryProjectile('wind',P.pos.clone().setY(.85).addScaledVector(direction,1.3),direction,damage,
+        {speed:28,life:.48,maxLife:.48,pierce:3,radius:.55});
+    },
+    stagger:(enemy,duration)=>applyControl(enemy,'sword','stun',1,duration),
     hit:(e,raw)=>{
       const dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z, length=Math.hypot(dx,dz)||1;
       const guarded=e.variant==='en_mirror' && (Math.sin(e.mesh.rotation.y)*dx+Math.cos(e.mesh.rotation.y)*dz)/length>.52;
@@ -3513,7 +3519,7 @@ if(duel) {
   const root=document.getElementById('prologueOverlay');
   document.getElementById('pickMain').classList.add('hidden');
   root.classList.remove('hidden');
-  root.innerHTML='<div><h1 id="prologueTitle">轻装魔剑士</h1><p id="prologueHint">选择本局主术 · 方向键选择，回车出发</p><p>方向键移动 · Z 连斩 · X 主术 · 空格闪避</p><p>击杀升级后，四个辅法槽均可挂到剑击或主术。三分钟内击败灰烬卫士。</p><div id="duelSchools"></div></div>';
+  root.innerHTML='<div><h1 id="prologueTitle">轻装魔剑士</h1><p id="prologueHint">选择本局主术 · 方向键选择，回车出发</p><p>方向键移动 · Z 连斩 · X 主术 · 空格闪避</p><p>升级获得技能点，解锁剑术、远程术法或双修连招。三分钟内击败灰烬卫士。</p><div id="duelSchools"></div></div>';
   const choices=document.getElementById('duelSchools');
   for(const el of ORDER){
     const b=document.createElement('button');b.className='action-button';b.type='button';b.disabled=true;b.dataset.school=el;
@@ -3522,8 +3528,8 @@ if(duel) {
   }
   charRig.ready.then(ok=>{if(!ok){document.getElementById('prologueHint').textContent='角色加载失败，请刷新';return;}
     for(const b of choices.children)b.disabled=false;choices.firstElementChild.focus();});
-  const manage=document.createElement('button');manage.id='manageDuelLoadout';manage.type='button';manage.className='action-button';
-  manage.textContent='整理四个辅法槽';manage.onclick=()=>duel.loadout.manage();document.querySelector('#runPause .action-row').append(manage);
+  const manage=document.createElement('button');manage.id='openDuelSkillTree';manage.type='button';manage.className='action-button';
+  manage.textContent='打开技能树';manage.onclick=()=>duel.tree.open(()=>pauseRun('pause'));document.querySelector('#runPause .action-row').append(manage);
 
 }
 

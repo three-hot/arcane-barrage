@@ -1,106 +1,74 @@
 {
-  "mains": [
-    {
-      "main": "wind",
-      "form": "wind-base"
-    },
-    {
-      "main": "thunder",
-      "form": "thunder-base"
-    },
-    {
-      "main": "water",
-      "form": "water-base"
-    },
-    {
-      "main": "wood",
-      "form": "wood-base"
-    },
-    {
-      "main": "earth",
-      "form": "earth-base"
-    },
-    {
-      "main": "fire",
-      "form": "fire-base"
-    }
-  ],
-  "lightOutfit": true,
-  "after": {
-    "slots": [
-      {
-        "id": 1,
-        "type": "thunder",
-        "rank": 1,
-        "route": "sword"
-      },
-      {
-        "id": 2,
-        "type": "fire",
-        "rank": 2,
-        "route": "sword"
-      },
-      {
-        "id": 3,
-        "type": "fire",
-        "rank": 1,
-        "route": "sword"
-      },
-      {
-        "id": 4,
-        "type": "water",
-        "rank": 1,
-        "route": "spell"
+  "prerequisiteBlocked": true,
+  "reservedPoint": true,
+  "rankCap": true,
+  "melee": {
+    "swings": 3,
+    "comboHits": 1,
+    "steps": 1,
+    "heavySlashes": 1,
+    "waves": 1,
+    "casts": 0,
+    "echoes": 0,
+    "linkedSwords": 0,
+    "linkedSpells": 0,
+    "retreats": 0,
+    "interrupts": 0,
+    "tree": {
+      "points": 0,
+      "ranks": {
+        "step": 2,
+        "heavy": 1,
+        "wave": 1
       }
-    ],
-    "bag": [
-      {
-        "id": 1,
-        "type": "thunder",
-        "rank": 1,
-        "route": "sword"
-      },
-      {
-        "id": 2,
-        "type": "fire",
-        "rank": 2,
-        "route": "sword"
-      },
-      {
-        "id": 3,
-        "type": "fire",
-        "rank": 1,
-        "route": "sword"
-      },
-      {
-        "id": 4,
-        "type": "water",
-        "rank": 1,
-        "route": "spell"
-      },
-      {
-        "id": 5,
-        "type": "wood",
-        "rank": 1,
-        "route": "spell"
-      }
-    ],
-    "marks": {
-      "sword": 0,
-      "spell": 0
     },
-    "tally": {
-      "sword": {
-        "fire": 2,
-        "thunder": 2
-      },
-      "spell": {
-        "water": 2
-      }
-    }
+    "bossHp": null
   },
-  "timeout": true,
-  "defeat": true,
+  "projectiles": 4,
+  "ranged": {
+    "swings": 0,
+    "comboHits": 0,
+    "steps": 0,
+    "heavySlashes": 0,
+    "waves": 0,
+    "casts": 3,
+    "echoes": 1,
+    "linkedSwords": 0,
+    "linkedSpells": 0,
+    "retreats": 0,
+    "interrupts": 0,
+    "tree": {
+      "points": 0,
+      "ranks": {
+        "split": 1,
+        "pierce": 1,
+        "echo": 1
+      }
+    },
+    "bossHp": null
+  },
+  "mixed": {
+    "swings": 2,
+    "comboHits": 1,
+    "steps": 0,
+    "heavySlashes": 0,
+    "waves": 0,
+    "casts": 1,
+    "echoes": 0,
+    "linkedSwords": 1,
+    "linkedSpells": 1,
+    "retreats": 0,
+    "interrupts": 0,
+    "tree": {
+      "points": 0,
+      "ranks": {
+        "step": 1,
+        "split": 1,
+        "weave": 1
+      }
+    },
+    "bossHp": null
+  },
   "classic": true,
   "errors": []
 }

@@ -113,15 +113,7 @@ function resumeRun() {
 }
 function offerUpgrade() {
   if (!pendingLevels || !P.alive || G.over) return;
-  if (duel && progression.subElement) {
-    if (!duel.branch && G.lv>=3) {
-      document.getElementById('runChoicesTitle').textContent='选择游击剑术';
-      document.querySelector('#runChoices .sub').textContent='方向键选择，回车确认。本局沿用所选招式。';
-      document.getElementById('runChoiceRow').innerHTML='<button class="pick" data-blade="return"><b>回火</b><p>后撤斩后 1.4 秒内按 X，火球额外增强。</p></button><button class="pick" data-blade="pursuit"><b>追斩</b><p>后撤斩后 1.4 秒内按 Z，向敌人突进接剑。</p></button>';
-      pauseRun('choices');return;
-    }
-    P.hp=Math.min(P.maxHp,P.hp+8*pendingLevels);captureVitals();pendingLevels=0;return;
-  }
+  if(duel){duel.loadout.upgrade(G.lv);return;}
   captureVitals();
   const starter = !progression.unlockedSubs.length && progression.mainLevel >= 2;
   progression = starter ? firstSubOffers(progression) : rollOffers(progression);
@@ -557,7 +549,7 @@ function updatePlayer(dt) {
 function damagePlayer(amount, source = {}) {
   if (sampleSettings.stressCount !== null) return 0;
   if (phase === 'prologue') return 0;
-  if (P.dashActive > 0 && !dodgeRewarded) { duel?.gain(); resonance = Math.min(360, resonance + 8 * (1 + (progression?.mods.resonanceGain || 0))); dodgeRewarded = true; }
+  if (P.dashActive > 0 && !dodgeRewarded) { resonance = Math.min(360, resonance + 8 * (1 + (progression?.mods.resonanceGain || 0))); dodgeRewarded = true; }
   if (P.iframe > 0 || !P.alive) return 0;
   let rem = amount;
   if (P.shield > 0) {
@@ -611,12 +603,11 @@ function makeProjMesh(el, level = 1) {
   return projectileArt(el, level);
 }
 
-function fireProjectile(empowered = false, retreatCast = false) {
+function fireProjectile(charge = 1) {
   if (!P.mainEl) return;
   audio.play('spell.fire', { element: P.mainEl });
   const cfg = spellStats(), shotId = ++combatRuntime.shotId;
-  if(empowered){cfg.damage*=2.1;cfg.splash=Math.max(3,cfg.splash)*1.6;cfg.radius*=1.35;fxGroundRing(P.pos,0xffd783,1.65,.35);}
-  if(retreatCast) cfg.damage*=1.35;
+  if(charge>1){cfg.damage*=charge;cfg.splash=Math.max(3,cfg.splash)*1.6;cfg.radius*=1.35;fxGroundRing(P.pos,0xffd783,1.65,.35);}
   const burst = combatRuntime.pendingBurst && Boolean(combatMods().burstEveryN);
   if (burst) combatRuntime.pendingBurst = false;
   const count = cfg.burstCount || 1;
@@ -812,6 +803,7 @@ function onHit(p, enemy) {
     if (toP.dot(facing) > 0.5) {
       const reduced = p.damage * 0.2 * counterMul(p.el, enemy.el);
       dealEnemyDamage(enemy, reduced);
+      if(duel && primary)duel.loadout.apply('spell',enemy,reduced,p.shotId,applyDuelProc);
       enemy.hitFlash = 0.12;
       P.stats.damage += reduced;
       floatDamage(enemy.pos, Math.round(reduced), p.el, false, 0.85);
@@ -833,6 +825,7 @@ function onHit(p, enemy) {
   }
   const dmg = p.damage * cm * directMultiplier * (crit ? 1.9 + (hitMods.critMult || 0) : 1);
   dealEnemyDamage(enemy, dmg, { critical: crit });
+  if(duel && primary)duel.loadout.apply('spell',enemy,dmg,p.shotId,applyDuelProc);
   if (primary) {
     if (hitMods.staticChance && p.el === 'thunder' && Math.random() < Math.min(1, hitMods.staticChance)) applyControl(enemy, 'main', 'stun', 1, 0.8);
     if (hitMods.pierceVuln && p.el === 'wind' && p.pierce > 0) enemy.vulnerability = { stacks: Math.min(2, (enemy.vulnerability?.stacks || 0) + 1), remaining: COMBAT_INITIALS.vulnerabilitySeconds };
@@ -949,6 +942,27 @@ function onHit(p, enemy) {
   p.alive = false;
 }
 
+function applyDuelProc(type,rank,enemy,damage){
+  const power=1+.45*(rank-1), at=enemy.pos.clone().setY(.8);
+  if(type==='edge'){
+    const direction=at.clone().sub(P.pos).setY(0);
+    if(direction.lengthSq()<.001)direction.copy(input.aimDir);else direction.normalize();
+    spawnSecondaryProjectile('wind',at,direction,damage*.55*power,
+      {origin:'sub',speed:31,life:.48,maxLife:.48,pierce:2,radius:.45,hitIds:new Set([enemy.id])});
+    spellEffects.sub('wind',at,rank);return;
+  }
+  if(type==='ignite'||type==='burst'){
+    if(type==='ignite')enemy.burn.length=0;
+    const radius=(type==='ignite'?3.5:2.4)+.12*Math.min(rank-1,8);
+    const amount=damage*(type==='ignite' ? .95 : .35)*power;
+    fxShock(at,EL.fire.color,radius,.3);spellEffects.sub('fire',at,rank);
+    for(const e of enemies)if(e.alive && e.pos.distanceTo(enemy.pos)<=radius+e.radius){
+      dealEnemyDamage(e,amount,{origin:'sub'});P.stats.damage+=amount;e.hitFlash=.12;
+    }
+    return;
+  }
+  applySub(type,enemy,{pos:at},damage,true,{power,echo:1,visualRank:rank});
+}
 function applySub(subEl, enemy, p, dmg, secondary = false, context = null) {
   if (!subEl) return;
   const base = EL[subEl].sub, mods = combatMods();
@@ -974,7 +988,7 @@ function applySub(subEl, enemy, p, dmg, secondary = false, context = null) {
     { ownerId: enemy.id, el: subEl, damage: COMBAT_INITIALS.subDetonateDamage * mods.subDetonate,
       radius: COMBAT_INITIALS.subDetonateRadius } : null;
   combatRuntime.subTriggers++;
-  spellEffects.sub(subEl,(subEl === 'water' ? P.pos : enemy.pos).clone().setY(.95),progression?.subLevel);
+  spellEffects.sub(subEl,(subEl === 'water' ? P.pos : enemy.pos).clone().setY(.95),context.visualRank||progression?.subLevel);
 
   const lv = progression?.subLevel || 1;
   const skillPower = 1 + (mods.slotSkillPower || 0);
@@ -3054,10 +3068,6 @@ function trySwitchSub() {
   pauseRun('switch');
 }
 document.addEventListener('click', event => {
-  const branch=event.target.closest('[data-blade]');
-  if(duel && phase==='choices' && branch && !duel.branch){
-    duel.setBranch(branch.dataset.blade);pendingLevels--;resumeRun();return;
-  }
   const specialization = event.target.closest('[data-specialization]');
   if (specialization && phase === 'choices') {
     captureVitals(); progression = chooseSpecialization(progression, specialization.dataset.specialization);
@@ -3088,7 +3098,7 @@ document.addEventListener('click', event => {
   if (event.target.closest('#runResume') && phase === 'pause') { resumeRun(); audio.play('ui.confirm'); }
   if (event.target.closest('#runSwitchClose') && phase === 'switch') { resumeRun(); audio.play('ui.confirm'); }
   if (event.target.closest('#btnPause') && phase === 'combat') { pauseRun(); audio.play('ui.confirm'); }
-  if (event.target.closest('#runRestart')) { hideRunPanels(); startRun(); audio.play('ui.confirm'); }
+  if (event.target.closest('#runRestart')) { if(duel){location.reload();return;} hideRunPanels(); startRun(); audio.play('ui.confirm'); }
   if (event.target.closest('[data-audio-toggle]')) { audio.setMuted(!audio.getState().muted); audio.play('ui.confirm'); }
 });
 function syncAudioControls() {
@@ -3394,7 +3404,7 @@ function startRun() {
   syncProgression(); if(duel){ensureArea(1);duel.reset();}else startWave(1); updateHUD();
 }
 document.getElementById('btnRestart').onclick = () => {
-  if(duel){startRun();return;}
+  if(duel){location.reload();return;}
   phase = 'menu'; hideRunPanels();
   document.getElementById('over').classList.add('hidden');
   document.getElementById('pickMain').classList.remove('hidden');
@@ -3475,8 +3485,11 @@ if(duelMode){
   document.body.classList.add('duelist');
   duel=createDuel({scene,player:P,enemies,time:()=>G.time,level:()=>progression?.mainLevel||1,
     switchLock:()=>progression?.switchLock>0,spawn:spawnEnemy,marker:enemyMarker,bolt:e=>fireAtPlayer(e,{speed:9,damage:e.damage}),
-    dodge:dashPlayer,cast:(charged,after)=>{castCharacter(charRig);fireProjectile(charged,after);},
-    lunge:()=>{const old=P.pos.clone();P.pos.addScaledVector(input.aimDir,2.6);resolveTerrainSwept(old,P.pos,.55);constrainArena(P.pos,1.6);},
+    dodge:dashPlayer,cast:charge=>{castCharacter(charRig);fireProjectile(charge);},
+    cooldown:()=>Math.max(.24,spellStats().cd),proc:applyDuelProc,
+    choices:()=>pauseRun('choices'),back:()=>pauseRun('pause'),
+    finish:()=>{pendingLevels--;P.hp=Math.min(P.maxHp,P.hp+8);captureVitals();audio.play('ui.confirm');
+      if(pendingLevels>0)offerUpgrade();else resumeRun();},
     hit:(e,raw)=>{
       const dx=P.pos.x-e.pos.x,dz=P.pos.z-e.pos.z, length=Math.hypot(dx,dz)||1;
       const guarded=e.variant==='en_mirror' && (Math.sin(e.mesh.rotation.y)*dx+Math.cos(e.mesh.rotation.y)*dz)/length>.52;
@@ -3491,7 +3504,7 @@ if(duelMode){
       action.reset().setEffectiveWeight(1.0).setDuration(type===1 ? .38 : .29).play();
     }});
   document.querySelector('.expedition-title strong').textContent='游击魔剑士';
-  document.querySelector('.control-hint').innerHTML='<span><kbd>↑↓←→</kbd> 移动</span><span><kbd>Z</kbd> 连斩</span><span><kbd>X</kbd> 火球</span><span><kbd>空格</kbd> 闪避 / 后撤斩</span>';
+  document.querySelector('.control-hint').innerHTML='<span><kbd>↑↓←→</kbd> 移动</span><span><kbd>Z</kbd> 连斩</span><span><kbd>X</kbd> 主术</span><span><kbd>空格</kbd> 闪避 / 后撤斩</span>';
 }
 buildPickers();
 ensureArea(1);
@@ -3500,10 +3513,18 @@ if(duel) {
   const root=document.getElementById('prologueOverlay');
   document.getElementById('pickMain').classList.add('hidden');
   root.classList.remove('hidden');
-  root.innerHTML='<div><h1 id="prologueTitle">游击魔剑士</h1><p id="prologueHint">倒计时剩 48 秒时灰烬卫士现身。时间耗尽前击败它。</p><p>方向键移动 · 按住 Z 连斩 · X 火球 · 空格闪避</p><p>两次剑击命中攒一枚剑印，最多两枚。下一发火球自动消耗一枚。</p><button class="action-button primary" id="duelBegin" disabled>准备武器…</button></div>';
-  const button=document.getElementById('duelBegin');
-  charRig.ready.then(ok=>{if(!ok){button.textContent='角色加载失败，请刷新';return;}button.disabled=false;button.textContent='开始试炼　↵';button.focus();});
-  button.onclick=()=>{button.blur();audio.unlock();setMain('fire');startRun();};
+  root.innerHTML='<div><h1 id="prologueTitle">轻装魔剑士</h1><p id="prologueHint">选择本局主术 · 方向键选择，回车出发</p><p>方向键移动 · Z 连斩 · X 主术 · 空格闪避</p><p>击杀升级后，四个辅法槽均可挂到剑击或主术。三分钟内击败灰烬卫士。</p><div id="duelSchools"></div></div>';
+  const choices=document.getElementById('duelSchools');
+  for(const el of ORDER){
+    const b=document.createElement('button');b.className='action-button';b.type='button';b.disabled=true;b.dataset.school=el;
+    b.textContent=EL[el].name+' · '+EL[el].main.name;choices.append(b);
+    b.onclick=()=>{b.blur();audio.unlock();setMain(el);startRun();};
+  }
+  charRig.ready.then(ok=>{if(!ok){document.getElementById('prologueHint').textContent='角色加载失败，请刷新';return;}
+    for(const b of choices.children)b.disabled=false;choices.firstElementChild.focus();});
+  const manage=document.createElement('button');manage.id='manageDuelLoadout';manage.type='button';manage.className='action-button';
+  manage.textContent='整理四个辅法槽';manage.onclick=()=>duel.loadout.manage();document.querySelector('#runPause .action-row').append(manage);
+
 }
 
 setupQualityControl();

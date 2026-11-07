@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "el": "fire",
+      "sword": 1,
+      "spell": 1
+    },
+    {
+      "el": "wind",
+      "sword": 1,
+      "spell": 1
+    },
+    {
+      "el": "thunder",
+      "sword": 1,
+      "spell": 1
+    },
+    {
+      "el": "water",
+      "sword": 1,
+      "spell": 1
+    },
+    {
+      "el": "wood",
+      "sword": 1,
+      "spell": 1
+    },
+    {
+      "el": "earth",
+      "sword": 1,
+      "spell": 1
+    },
+    {
+      "el": "edge",
+      "sword": 1,
+      "spell": 1
+    },
+    {
+      "el": "burst",
+      "sword": 1,
+      "spell": 1
+    }
+  ],
+  "ignite": true,
+  "bothSealDirections": true,
+  "errors": []
+}

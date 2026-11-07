@@ -1,97 +1,118 @@
 {
-  "idle": {
-    "swings": 0,
-    "comboHits": 0,
+  "first": {
+    "swings": 3,
+    "comboHits": 1,
     "earned": 0,
     "empowered": 0,
-    "casts": 0,
-    "retreats": 0,
-    "interrupts": 0,
-    "marks": 0,
-    "strikes": 0,
-    "branch": null,
-    "bossHp": null,
-    "time": 0.9008000000000006,
-    "hp": 90,
-    "phase": "combat",
-    "sub": null,
-    "knight": true,
-    "kills": 0,
-    "pos": [
-      0,
-      0
-    ]
-  },
-  "backstep": {
-    "swings": 5,
-    "comboHits": 1,
-    "earned": 1,
-    "empowered": 0,
-    "casts": 0,
-    "retreats": 1,
-    "interrupts": 0,
-    "marks": 1,
-    "strikes": 0,
-    "branch": null,
-    "bossHp": null,
-    "time": 2.1187999999999976,
-    "hp": 75,
-    "phase": "combat",
-    "sub": null,
-    "knight": true,
-    "kills": 1,
-    "pos": [
-      -4.662872099074292,
-      -2.855185695482416e-16
-    ]
-  },
-  "paused": {
-    "swings": 5,
-    "comboHits": 1,
-    "earned": 1,
-    "empowered": 1,
     "casts": 1,
     "retreats": 1,
     "interrupts": 0,
-    "marks": 0,
-    "strikes": 0,
-    "branch": null,
+    "loadout": {
+      "slots": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bag": [],
+      "marks": {
+        "sword": 0,
+        "spell": 0
+      },
+      "tally": {
+        "sword": {},
+        "spell": {}
+      }
+    },
     "bossHp": null,
-    "time": 2.2354999999999974,
-    "hp": 75,
-    "phase": "pause",
-    "sub": null,
-    "knight": true,
-    "kills": 1,
-    "pos": [
-      -4.996192863003807,
-      -3.059285798800231e-16
-    ]
+    "time": 1.7658999999999982,
+    "hp": 85,
+    "phase": "combat",
+    "main": "fire",
+    "kills": 1
   },
   "end": {
-    "swings": 410,
-    "comboHits": 9,
-    "earned": 9,
-    "empowered": 8,
-    "casts": 132,
-    "retreats": 25,
-    "interrupts": 6,
-    "marks": 0,
-    "strikes": 1,
-    "branch": "pursuit",
-    "bossHp": -43.34439999999974,
-    "time": 138.4114333333413,
-    "hp": 85,
+    "swings": 397,
+    "comboHits": 4,
+    "earned": 0,
+    "empowered": 0,
+    "casts": 242,
+    "retreats": 26,
+    "interrupts": 0,
+    "loadout": {
+      "slots": [
+        {
+          "id": 1,
+          "type": "thunder",
+          "rank": 3,
+          "route": "sword"
+        },
+        {
+          "id": 2,
+          "type": "fire",
+          "rank": 1,
+          "route": "spell"
+        },
+        {
+          "id": 3,
+          "type": "water",
+          "rank": 1,
+          "route": "sword"
+        },
+        {
+          "id": 4,
+          "type": "fire",
+          "rank": 1,
+          "route": "spell"
+        }
+      ],
+      "bag": [
+        {
+          "id": 1,
+          "type": "thunder",
+          "rank": 3,
+          "route": "sword"
+        },
+        {
+          "id": 2,
+          "type": "fire",
+          "rank": 1,
+          "route": "spell"
+        },
+        {
+          "id": 3,
+          "type": "water",
+          "rank": 1,
+          "route": "sword"
+        },
+        {
+          "id": 4,
+          "type": "fire",
+          "rank": 1,
+          "route": "spell"
+        }
+      ],
+      "marks": {
+        "sword": 0,
+        "spell": 0
+      },
+      "tally": {
+        "sword": {
+          "thunder": 2,
+          "water": 2
+        },
+        "spell": {
+          "fire": 72
+        }
+      }
+    },
+    "bossHp": -4.517800000000107,
+    "time": 134.21680000000183,
+    "hp": 100,
     "phase": "over",
-    "sub": "fire",
-    "knight": true,
-    "kills": 43,
-    "pos": [
-      5.024493228391688,
-      -8.708590074241602
-    ]
+    "main": "fire",
+    "kills": 42
   },
-  "title": "灰烬卫士已败",
   "restart": {
     "swings": 0,
     "comboHits": 0,
@@ -100,20 +121,29 @@
     "casts": 0,
     "retreats": 0,
     "interrupts": 0,
-    "marks": 0,
-    "strikes": 0,
-    "branch": null,
+    "loadout": {
+      "slots": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "bag": [],
+      "marks": {
+        "sword": 0,
+        "spell": 0
+      },
+      "tally": {
+        "sword": {},
+        "spell": {}
+      }
+    },
     "bossHp": null,
-    "time": 0.033399999999994184,
+    "time": 0.06120000000000005,
     "hp": 100,
     "phase": "combat",
-    "sub": null,
-    "knight": true,
-    "kills": 0,
-    "pos": [
-      0,
-      0
-    ]
+    "main": "fire",
+    "kills": 0
   },
   "errors": []
 }

@@ -8,7 +8,7 @@ const knightTrial = new URLSearchParams(location.search).has('duelist');
 export const kaykitEnabled = knightTrial || new URLSearchParams(location.search).has('kaykit');
 export const crowdOptimized = kaykitEnabled && !new URLSearchParams(location.search).has('legacyCrowd');
 const assets = {
-  mage: new URL(knightTrial?'../assets/kaykit/adventurers/Knight.glb':'../assets/kaykit/adventurers/Mage.glb', import.meta.url).href,
+  mage: new URL(knightTrial?'../assets/kaykit/adventurers/Rogue.glb':'../assets/kaykit/adventurers/Mage.glb', import.meta.url).href,
   skeleton: new URL('../assets/kaykit/skeletons/Skeleton_Warrior.glb', import.meta.url).href
 };
 const cache = new Map();
@@ -45,7 +45,7 @@ function template(kind) {
     if (kind==='mage') for (const name of ['Spellbook','Spellbook_open','1H_Wand']) {
       const o=gltf.scene.getObjectByName(name); if(o)o.visible=false;
     }
-    if (kind==='mage' && knightTrial) for(const name of ['1H_Sword_Offhand','2H_Sword','Badge_Shield','Rectangle_Shield','Round_Shield','Spike_Shield']) gltf.scene.getObjectByName(name)?.removeFromParent();
+    if (kind==='mage' && knightTrial) for(const name of ['Knife_Offhand','1H_Crossbow','2H_Crossbow','Throwable','Rogue_Cape']) gltf.scene.getObjectByName(name)?.removeFromParent();
     batchSkinParts(gltf.scene);
     let meshes=0,triangles=0;
     gltf.scene.traverse(o=>{if(o.isMesh&&o.visible){meshes++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
@@ -85,10 +85,11 @@ function create(kind,height) {
     const figure=new THREE.Group();figure.add(model);figure.scale.setScalar(scale);figure.position.set(-(box.min.x+box.max.x)*scale/2,-box.min.y*scale,-(box.min.z+box.max.z)*scale/2);
     root.add(figure);rig.model=figure;rig.scale=scale;
     if(kind==='mage'&&knightTrial){
-      const sword=model.getObjectByName('1H_Sword');
-      if(!sword)throw Error('Knight sword attachment missing');
+      const sword=model.getObjectByName('Knife');
+      if(!sword)throw Error('Light swordsman blade attachment missing');
+      sword.name='Duelist_Sword';sword.scale.set(1.18,1.48,1);
       const inlay=new THREE.Mesh(new THREE.OctahedronGeometry(1),new THREE.MeshBasicMaterial({color:0x8fffe3,toneMapped:false}));
-      inlay.name='Rune inlay';inlay.position.y=.72;inlay.scale.set(.052,.60,.081);
+      inlay.name='Rune inlay';inlay.position.y=.53;inlay.scale.set(.034,.36,.077);
       sword.add(inlay);
     }
     rig.mixer=new THREE.AnimationMixer(model);rig.animationRoot=model;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createLoadout} from './duel-loadout.js';
 
 export const duelMode = new URLSearchParams(location.search).has('duelist');
 export const BOSS_AT = 132, LIMIT = 180;
@@ -11,18 +12,18 @@ const rosters = [
 
 export function createDuel(api) {
   const {scene,player}=api;
-  let strikes=0,beat=0,comboUntil=0,nextSword=0,nextSpell=0,meleeQueued=false,spellQueued=false;
-  let nextSpawn=0,spawnIndex=0,boss=null,lastNotice=0,marks=0,branch=null,retreatUntil=0;
+  let beat=0,comboUntil=0,nextSword=0,nextSpell=0,meleeQueued=false,spellQueued=false;
+  let nextSpawn=0,spawnIndex=0,boss=null,lastNotice=0;
   let stats={};
   const arcs=[];
   const panel=document.createElement('div');panel.id='duelBar';
-  panel.innerHTML='<b>剑印 <span data-marks>◇ ◇</span></b><span data-next></span>';
+  panel.innerHTML='<b>辅法</b><span data-next></span><span data-marks></span>';
   document.getElementById('hud').append(panel);
   const hint=document.createElement('div');hint.id='duelMessage';document.getElementById('hud').append(hint);
   const message=(s,t=1.4)=>{hint.textContent=s;lastNotice=api.time()+t;};
-  function gain(){
-    marks=Math.min(2,marks+1);stats.earned++;message(marks===2?'剑印已满 · X 强化火球':'获得剑印 · X 强化火球');
-  }
+  const loadout=createLoadout({pause:api.choices,finish:api.finish,back:api.back,feedback:message,
+    refresh(){panel.querySelector('[data-next]').textContent=loadout.hud();
+      panel.querySelector('[data-marks]').textContent=loadout.markText();}});
   function target(range=34){
     let best=null, distance=range;
     for(const e of api.enemies){if(!e.alive||e.hp<=0)continue;
@@ -47,30 +48,27 @@ export function createDuel(api) {
     const radius=type===2?3.7:3.25, yaw=player.facing,now=api.time();
     const fwd=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
     const weight=type===2?1.15:type===1?1.35:1;
-    const damage=(24+4*api.level())*weight;
+    const charge=loadout.consume('sword');
+    const damage=(24+4*api.level())*weight*charge;
     let hit=false;
     for(const e of api.enemies){
       if(!e.alive||e.hp<=0)continue;
       const delta=e.pos.clone().sub(player.pos).setY(0),dist=delta.length();
       if(dist>radius+e.radius||delta.normalize().dot(fwd)<(type===2?-.15:.12))continue;
       const actual=api.hit(e,damage);
-      if(actual>0)hit=true;
+      if(actual>0){hit=true;loadout.apply('sword',e,actual,stats.swings,api.proc);}
     }
     arc(yaw,radius,type);api.animate(type);stats.swings++;
-    if(type===2){stats.retreats++;if(hit&&branch==='pursuit')nextSword=now;}
-    else if(hit){
-      strikes++;if(strikes===2){strikes=0;gain();}
-      if(type===1)stats.comboHits++;
-    }
+    if(type===2)stats.retreats++;
+    else if(hit&&type===1)stats.comboHits++;
     return hit;
   }
   function retreat(move){
     if(player.dashCd>0||player.dashActive>0||!player.alive||api.switchLock())return;
     const e=target(3.9);
     if(e || api.time()<comboUntil){
-      slash(2);retreatUntil=api.time()+1.4;
+      slash(2);
       api.dodge(new THREE.Vector3(-Math.sin(player.facing),0,-Math.cos(player.facing)));
-      if (branch==='pursuit') {nextSword=api.time();comboUntil=api.time()+1.4;beat=1;}
     } else {api.dodge(move.lengthSq()>.01?move:null);}
     meleeQueued=false;
   }
@@ -85,15 +83,14 @@ export function createDuel(api) {
     spawnIndex++;return e;
   }
   return {
-    get branch(){return branch;}, setBranch(id){branch=id;message(id==='pursuit'?'追斩：后撤后第一剑突进':'回火：后撤后火球威力提升');},
-    aim,retreat,gain, get focus(){return target();},
+    loadout,aim,retreat,get focus(){return target();},
     queue(key){if(key==='KeyZ')meleeQueued=true;if(key==='KeyX')spellQueued=true;},
     release(){meleeQueued=false;spellQueued=false;},
     reset(){
-      strikes=beat=nextSword=nextSpell=comboUntil=spawnIndex=retreatUntil=marks=0;nextSpawn=2.5;boss=null;branch=null;
+      beat=nextSword=nextSpell=comboUntil=spawnIndex=0;nextSpawn=2.5;boss=null;loadout.reset();
       meleeQueued=spellQueued=false;stats={swings:0,comboHits:0,earned:0,empowered:0,casts:0,retreats:0,interrupts:0};
       for(const {m} of arcs){scene.remove(m);m.geometry.dispose();m.material.dispose();}arcs.length=0;
-      spawn('en_mirror',49,true);message('按住 Z 连斩，命中两剑获得剑印',5);
+      spawn('en_mirror',49,true);message('Z 连斩 · X 主术 · 2级起可装配元素辅法',4);
     },
     fight(dt,keys){
       const now=api.time();
@@ -106,21 +103,19 @@ export function createDuel(api) {
       }
       if((meleeQueued||keys.KeyZ)&&now>=nextSword&&player.dashActive<=0){
         if(now>comboUntil)beat=0;
-        if(branch==='pursuit'&&now<retreatUntil){api.lunge();retreatUntil=0;}
         slash(beat);nextSword=now+(beat ? .40 : .28);beat=1-beat;comboUntil=now+.85;
       }
       if(spellQueued&&now>=nextSpell){
-        const charged=marks>0, after=branch==='return'&&now<retreatUntil;
-        if(charged){marks--;stats.empowered++;}
-        api.cast(charged,after);stats.casts++;nextSpell=now+(after ? .4 : .75);
-        if(charged)message('剑印释放 · 强化火球',.9);
+        const charge=loadout.consume('spell');
+        api.cast(charge);stats.casts++;nextSpell=now+api.cooldown();
+        if(charge>1){stats.empowered++;message('剑印释放 · 强化主术',.9);}
+
       }
       meleeQueued=spellQueued=false;
       for(let i=arcs.length-1;i>=0;i--){const a=arcs[i];a.t+=dt;a.m.material.opacity=Math.max(0,.85-a.t*4);a.m.rotation.y+=a.sign*dt*2;
         if(a.t>=.22){scene.remove(a.m);a.m.geometry.dispose();a.m.material.dispose();arcs.splice(i,1);}}
       if(now>lastNotice)hint.textContent='';
-      panel.querySelector('[data-marks]').textContent=['◇ ◇','◆ ◇','◆ ◆'][marks];
-      panel.querySelector('[data-next]').textContent=marks?'X 强化火球':strikes?'再中一剑获得剑印':'两次剑击命中获得剑印';
+
     },
     caster(e,dt,dx,dz,distance,canMove,speed){
       if(!canMove)return;
@@ -139,6 +134,6 @@ export function createDuel(api) {
       const left=Math.max(0,Math.ceil(LIMIT-time));document.getElementById('timeText').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
     },
     result(){return boss&&boss.hp<=0?'win':api.time()>=LIMIT?'timeout':null;},
-    snapshot(){return {...stats,marks,strikes,branch,bossHp:boss?.hp??null};}
+    snapshot(){return {...stats,loadout:loadout.snapshot(),bossHp:boss?.hp??null};}
   };
 }

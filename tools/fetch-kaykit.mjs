@@ -6,7 +6,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dest = path.join(root, 'prototype/assets/kaykit');
 const packs = [
- ['adventurers','KayKit-Character-Pack-Adventures-1.0','672074b73ba276876a19e8816ecdc5241817ab47','kaykit_character_pack_adventures','Mage.glb','mage_texture.png','Knight.glb'],
+ ['adventurers','KayKit-Character-Pack-Adventures-1.0','672074b73ba276876a19e8816ecdc5241817ab47','kaykit_character_pack_adventures','Mage.glb','mage_texture.png','Knight.glb','Rogue.glb'],
  ['skeletons','KayKit-Character-Pack-Skeletons-1.0','15b62b9bad122f72926c10fb14d622c73819fa54','kaykit_character_pack_skeletons','Skeleton_Warrior.glb','skeleton_texture.png']
 ];
 const files = [];
